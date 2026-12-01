@@ -11,12 +11,18 @@ const kv = () => { const m = new Map(); return { m, get: async k => (m.has(k) ? 
 const hdr = h => Object.fromEntries(Object.entries({ 'Content-Type': 'application/json', Origin: 'https://byeoksa.com', ...h }).filter(([, v]) => v !== null));
 const post = (body, headers = {}) => new Request('https://byeoksa.com/api/code', { method: 'POST', headers: hdr(headers), body });
 
-test('꺼져 있으면(기본값) 어떤 코드도 받지 않는다 — 켜는 날까지 서버도 503 OFF', async () => {
+// 업데이트 55 (2026-12-01 대표님 "싹다 지금 바로 진행"): 카카오페이와 같은 날 이벤트를 켰다. 끌 때는 EVENT_ON = false 로 되돌리고 이 검사도 되돌린다.
+test('켜져 있다(EVENT_ON true): 명단에 없는 코드는 404 WRONG — 스위치를 끄면(on: false) 어떤 코드도 받지 않고 503 OFF', async () => {
   const C = await load('api/code.js');
-  assert.equal(C.EVENT_ON, false);
-  const r = await C.onRequestPost({ request: post(JSON.stringify({ code: 'ABCD-EFGH-JKLM' })), env: { COUNTS: kv() } });
-  assert.equal(r.status, 503);
-  assert.deepEqual(await r.json(), { status: 'OFF' });
+  assert.equal(C.EVENT_ON, true);
+  const store = kv();
+  const r = await C.onRequestPost({ request: post(JSON.stringify({ code: 'ABCD-EFGH-JKLM' })), env: { COUNTS: store } });
+  assert.equal(r.status, 404);
+  assert.deepEqual(await r.json(), { status: 'WRONG' });
+  assert.equal(store.m.size, 0, '틀린 코드는 장부에 아무것도 남기지 않는다');
+  assert.deepEqual(await C.redeem('ABCD-EFGH-JKLM', { kv: kv(), on: false }), [503, { status: 'OFF' }]);
+  const noKv = await C.onRequestPost({ request: post(JSON.stringify({ code: 'ABCD-EFGH-JKLM' })), env: {} });
+  assert.equal(noKv.status, 503, '장부(COUNTS)가 안 붙어 있으면 받지 않는다');
 });
 
 test('지문 목록: 18개(선착순 15 + 예비 3), 모두 64자리 16진수, 소금은 32자리', async () => {
@@ -63,9 +69,14 @@ test("숫자 세기: '무료 코드로 엶'(codeopen) 단계를 받고, 대표�
   assert.match(N.renderPage([{ day: '2026-11-10', visit: 5, codeopen: 2 }]), /무료 코드로 엶/);
 });
 
-test('약관·개인정보의 무료 코드 이벤트 안내는 켜기 전까지 주석으로만 있다(손님 화면 변화 0)', () => {
+test('이벤트를 켠 동안 약관·개인정보에 무료 코드 안내가 보인다 (업데이트 55) — 조건(한 번·만 19세 이상·환불 대상 아님)과 사용 기록 줄, 이용 횟수 줄, 시행일', () => {
   const src = fs.readFileSync(path.resolve(__dirname, '../../site/legal.html'), 'utf8');
   const visible = src.replace(/<!--[\s\S]*?-->/g, '');
-  assert.ok(!/무료 코드/.test(visible), '주석 밖에 무료 코드 안내가 있다');
-  assert.ok(/만 19세 이상만 참여할 수 있으며/.test(src) && /무료 코드 사용 기록/.test(src), '켤 때 풀 안내가 주석으로 준비돼 있어야 한다');
+  assert.ok(/무료 코드 이벤트\(운영자가 이벤트를 여는 동안만\)/.test(visible), '약관 제3조 안내');
+  assert.ok(/코드 하나에 한 번/.test(visible) && /만 19세 이상만 참여할 수 있으며/.test(visible) && /환불 대상이 아닙니다/.test(visible));
+  assert.ok(/무료 코드 사용 기록/.test(visible), '개인정보 표의 사용 기록 줄');
+  assert.ok(/무료 코드로 연 횟수/.test(visible), '이용 횟수 줄');
+  assert.equal((visible.match(/시행일: 2026년 12월 1일/g) || []).length, 2, '약관·개인정보처리방침 시행일');
+  assert.ok(/카카오페이 등 간편결제 포함/.test(visible), '결제 설명의 간편결제 한 줄');
+  assert.ok(!/부적/.test(visible.replace(/개운부/g, '')), "약관에 '부적'을 쓰지 않는다");
 });

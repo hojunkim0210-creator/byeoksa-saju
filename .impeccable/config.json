@@ -110,6 +110,42 @@
         ],
         "createdAt": "2026-11-27T10:04:38.702Z",
         "reason": "릴스 굽기용 페이지(사이트 아님) — 금빛 글자 번쩍임은 기존 릴스 틀과 같은 연출"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/Y3/proj/index.html"
+        ],
+        "createdAt": "2026-11-30T00:36:07.722Z",
+        "reason": "릴스 굽기용 페이지(사이트 아님) — 금빛 글자 번쩍임은 기존 릴스 틀과 같은 연출"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/Y4/proj/index.html"
+        ],
+        "createdAt": "2026-11-30T00:36:07.737Z",
+        "reason": "릴스 굽기용 페이지(사이트 아님) — 금빛 글자 번쩍임은 기존 릴스 틀과 같은 연출"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/Y5/proj/index.html"
+        ],
+        "createdAt": "2026-11-30T00:36:07.749Z",
+        "reason": "릴스 굽기용 페이지(사이트 아님) — 금빛 글자 번쩍임은 기존 릴스 틀과 같은 연출"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/Y6/proj/index.html"
+        ],
+        "createdAt": "2026-11-30T00:36:07.761Z",
+        "reason": "릴스 굽기용 페이지(사이트 아님) — 금빛 글자 번쩍임은 기존 릴스 틀과 같은 연출"
       }
     ]
   }

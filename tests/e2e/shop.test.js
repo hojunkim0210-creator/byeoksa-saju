@@ -138,6 +138,7 @@ test('상품 결제창 카카오페이 버튼: 꺼져 있으면 없고, 켜면 �
     PAYMENT.mode = 'portone'; PAYMENT.storeId = 'store-t'; PAYMENT.channelKey = 'channel-key-t';
     window.__calls = []; window.PortOne = { requestPayment: async o => { window.__calls.push(o); return { paymentId: o.paymentId }; } };
     grantCoupon('invite');
+    PAYMENT.kakaoPay.enabled = false;   // 업데이트 55부터 기본은 켜짐 — 꺼진 모습부터 본다
   });
   await page.evaluate(() => openFeature('newyear'));
   await page.click('#nyBuy');

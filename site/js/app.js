@@ -38,7 +38,7 @@ const {
     storeId: 'store-67ebf046-cd7c-4e32-972a-458803ee77e0',
     channelKey: 'channel-key-5ab4bb46-ee2f-4c04-852e-c7f3688834df',   // NHN KCP 실연동 채널 (사이트코드 IPD5B, V2)
     payMethod: 'CARD',
-    kakaoPay: { enabled: false, channelKey: '' },   // 카카오페이(KCP 간편결제 허브형, 2026-11-01 준비만). KCP 승인 뒤 enabled: true 로 켠다. KCP가 별도 사이트코드를 내주면 포트원 콘솔에 그 채널을 추가하고 채널 키를 channelKey 에 적는다(비우면 위 KCP 채널 그대로)
+    kakaoPay: { enabled: true, channelKey: '' },   // 카카오페이(KCP 간편결제 허브형, 2026-11-01 준비만). KCP 승인 뒤 enabled: true 로 켠다. KCP가 별도 사이트코드를 내주면 포트원 콘솔에 그 채널을 추가하고 채널 키를 channelKey 에 적는다(비우면 위 KCP 채널 그대로)
     orderName: '벽사신견 천명 리포트',
     verifyUrl: '/api/payment/complete'   // Cloudflare Pages 결제 확인 서버 (포트원 비밀 값은 Cloudflare 환경 변수에만)
   };
@@ -50,7 +50,7 @@ const {
   //   켤 때는 서버 functions/api/code.js 의 EVENT_ON 도 같이 true로 — 켜는 순서는 CLAUDE.md 2절 업데이트 45.
   //   코드 원문은 marketing/이벤트_코드_명단.md(깃 제외)에만 있고, 서버에는 지문만 있다.
   // ─────────────────────────────────────────────────────────────────
-  const EVENT = { enabled: false, url: '/api/code' };
+  const EVENT = { enabled: true, url: '/api/code' };   // 업데이트 55 (2026-12-01 대표님 "싹다 지금 바로 진행"): 카카오페이와 같은 날 켬. 끌 때는 false (functions/api/code.js EVENT_ON 도 같이)
 
   function renderSale() {
     const priceText = SALE.price.toLocaleString('ko-KR');

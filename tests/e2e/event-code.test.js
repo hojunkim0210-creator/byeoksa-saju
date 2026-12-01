@@ -1,5 +1,5 @@
 // 무료 코드 이벤트 화면 (업데이트 45, 2026-11-10 — 대표님 "카카오페이 나오면 바로 시작, 미리 준비만")
-//   꺼져 있으면(EVENT.enabled false, 기본) 결제창에 아무 칸도 없다. 켜면 '무료 이벤트 코드' 칸이 생기고,
+//   업데이트 55(2026-12-01)부터 켜져 있다(EVENT.enabled true). 끄면 결제창에 아무 칸도 없다. 켜면 '무료 이벤트 코드' 칸이 생기고,
 //   맞는 코드면 결제 없이 천명 리포트가 열린다(서버 /api/code 는 여기서 가짜로 답한다 — 서버 자체는 tests/unit/code-server.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -34,15 +34,24 @@ async function tryCode(page, code) {
   return toast(page);
 }
 
-test('꺼져 있으면(기본) 결제창에 무료 이벤트 코드 칸이 없다 — 손님 화면 변화 0', async () => {
+// 업데이트 55 (2026-12-01): 이벤트를 켰다 — 기본으로 칸이 보이고, 스위치를 끄면 예전처럼 아무 칸도 없다
+test('켜져 있다(기본): 결제창에 무료 이벤트 코드 칸이 하나 있다 — 스위치를 끄면 칸이 없다(할인 코드 칸은 그대로)', async () => {
   const { ctx, page } = await openPage(browser);
-  assert.equal(await page.evaluate(() => EVENT.enabled), false);
+  assert.equal(await page.evaluate(() => EVENT.enabled), true);
   await fillAndSubmit(page);
   await page.evaluate(() => openPaymentModal()); await page.waitForTimeout(150);
-  assert.equal(await page.$$eval('#paymentModal .event-fold', e => e.length), 0);
-  assert.equal(await page.$$eval('#paymentModal .promo-fold', e => e.length), 1, '할인 코드 칸은 그대로');
-  assert.ok(!/무료 이벤트 코드/.test(await page.evaluate(() => document.body.innerText)));
+  assert.equal(await page.$$eval('#paymentModal .event-fold', e => e.length), 1);
+  assert.equal(await page.$$eval('#paymentModal .promo-fold:not(.event-fold)', e => e.length), 1, '할인 코드 칸은 그대로');
+  assert.equal(await page.$eval('#paymentModal .event-fold', e => e.open), false, '칸은 접힌 채로 — 눌러야 펼쳐진다');
   await ctx.close();
+  const off = await openPage(browser);
+  await off.page.evaluate(() => { EVENT.enabled = false; });
+  await fillAndSubmit(off.page);
+  await off.page.evaluate(() => openPaymentModal()); await off.page.waitForTimeout(150);
+  assert.equal(await off.page.$$eval('#paymentModal .event-fold', e => e.length), 0);
+  assert.equal(await off.page.$$eval('#paymentModal .promo-fold', e => e.length), 1);
+  assert.ok(!/무료 이벤트 코드/.test(await off.page.evaluate(() => document.body.innerText)));
+  await off.ctx.close();
 });
 
 test('켜면: 틀림·통신 실패는 하오체 안내, 맞는 코드면 결제 없이 리포트가 열리고 다시 와도 열려 있다 · 같은 코드 두 번째는 막힌다', async () => {

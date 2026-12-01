@@ -12,7 +12,7 @@
 
 import { fromOurSite } from './count.js';
 
-export const EVENT_ON = false;
+export const EVENT_ON = true;   // 업데이트 55 (2026-12-01): 켬
 export const SALT = 'a6baaa21e396ad012c0060af83e23313';
 export const CODE_HASHES = new Set([
   '9d68718b541ce386f6285c7ad310395f7c121ada84edef35bf67096c900b7475',

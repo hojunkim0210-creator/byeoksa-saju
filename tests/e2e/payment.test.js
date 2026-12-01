@@ -86,7 +86,8 @@ test('포트원 결제 실패·취소: 잠긴 채로 남고 안내가 뜬다', a
 test('카카오페이 버튼: 스위치가 꺼져 있으면 보이지 않고, 켜면 같은 금액을 간편결제(KAKAOPAY)로 KCP 채널에 요청하고 리포트가 열린다', async () => {
   const { ctx, page } = await livePage('o => ({ paymentId: o.paymentId })');
   await fillAndSubmit(page, ME);
-  await page.evaluate(() => openPaymentModal());
+  assert.equal(await page.evaluate(() => PAYMENT.kakaoPay.enabled), true, '업데이트 55(2026-12-01): 카카오페이 스위치 켬');
+  await page.evaluate(() => { PAYMENT.kakaoPay.enabled = false; openPaymentModal(); });
   assert.ok(await page.isHidden('#payKakaoButton'), '꺼짐: 카카오페이 버튼 숨김');
   await page.evaluate(() => { PAYMENT.kakaoPay.enabled = true; renderPaymentMode(); });
   assert.ok(await page.isVisible('#payKakaoButton'), '켬: 카카오페이 버튼 보임');
