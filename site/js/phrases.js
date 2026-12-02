@@ -435,8 +435,8 @@
   };
   // 천생연분을 만나는 자리 — 일지 성질 (화개 = 원래 문장)
   P.MEET_WHERE = {
-    yeokma: c => `<strong class="impact-gold">${c.Y.R0}년 하반기~${c.Y.R1}년 상반기</strong>, 길 위에서 만나오. 출장, 여행, 이사, 낯선 동네처럼 그대가 평소 자리를 벗어났을 때 우연처럼 마주치오.`,
-    dohwa: c => `<strong class="impact-gold">${c.Y.R0}년 하반기~${c.Y.R1}년 상반기</strong>, 사람 많은 자리에서 만나오. 모임, 소개, 축하 자리처럼 그대가 빠지고 싶어 하는 자리에 가야 마주치오.`,
+    yeokma: c => `<strong class="impact-gold">${c.meetWhen}</strong>, 길 위에서 만나오. 출장, 여행, 이사, 낯선 동네처럼 그대가 평소 자리를 벗어났을 때 우연처럼 마주치오.`,
+    dohwa: c => `<strong class="impact-gold">${c.meetWhen}</strong>, 사람 많은 자리에서 만나오. 모임, 소개, 축하 자리처럼 그대가 빠지고 싶어 하는 자리에 가야 마주치오.`,
     hwagae: c => c.orig.meetWhere
   };
 
@@ -632,6 +632,11 @@
     tim: c => `네 가지 지표 중 가장 낮은 것은 <strong>${c.Y.R1}년 폭발 지수</strong>요. 때가 아직 덜 익었다는 뜻이니, 4장 로드맵에서 어느 해에 힘을 써야 하는지부터 보시오.`,
     w: c => `네 가지 지표 중 가장 낮은 것은 <strong>재물 방어력</strong>이오. 버는 것보다 새는 것이 문제니, 3장 돈 새는 구멍(누재살) 봉인법부터 읽으시오.`,
     k: c => `네 가지 지표 중 가장 낮은 것은 <strong>인연 정화도</strong>요. 그대 곁에 빼야 할 사람이 있다는 뜻이니, 1장 악연 색출부터 읽으시오.`
+  };
+  // 업데이트 57 (2026-12-02): 가장 낮은 지표는 점수 짜임상 거의 재물 방어력 아니면 인연 정화도라, 사람마다 다른 뒷말을 붙인다 (3장·1장 핵심 줄과 같은 말)
+  P.KPI_COMMENT_TAIL = {
+    w: c => `그대 돈이 새는 길은 <strong>${GROUP_PLAIN[c.leakKey]}</strong> 쪽이오.`,
+    k: c => `<strong>${c.EL_NAME[c.stemEl]} 기운 사람</strong>인 그대에게 유독 들러붙는 얼굴이 따로 있소.`
   };
 
 

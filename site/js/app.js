@@ -218,11 +218,22 @@ const {
     const ps = getPersona(pillars.dStemIdx, pillars.dBranchIdx, oheng);
     const counts = (oheng && oheng.counts) || {};
     const grp = sipsinGroupCounts(ps.dmEl, counts);
-    const domGroup = ['bi', 'sik', 'jae', 'gwan', 'in'].reduce((a, k) => (grp[k] > grp[a] ? k : a), 'bi');
-    const leakKey = ['bi', 'sik', 'gwan', 'in'].reduce((a, k) => (grp[k] > grp[a] ? k : a), 'bi');
+    const mBrEl = (BRANCHES[pillars.mBranchIdx] || {}).el, dBrEl = pillars.dBranch.el;
+    const domGroup = dominantGroup(grp, ['bi', 'sik', 'jae', 'gwan', 'in'], ps.dmEl, mBrEl, dBrEl, pillars.dBranchIdx);
+    const leakKey = dominantGroup(grp, ['bi', 'sik', 'gwan', 'in'], ps.dmEl, mBrEl, dBrEl, pillars.dBranchIdx);
     const unsung = getUnsung(pillars.dStemIdx, pillars.dBranchIdx);
     const yStemOf = y => ((y - 4) % 10 + 10) % 10;
     const sip = y => getSipsin(pillars.dStemIdx, yStemOf(y));
+    // 인연이 오는 때 (업데이트 57): 전에는 모두에게 '올해 하반기~내년 상반기'였다. 앞으로 세 해를 견줘 고른다 —
+    //   태어난 날 글자(배우자 자리)와 합이 되는 해(육합 3·삼합 2, 충은 -2), 인연의 별이 드는 해(남 재성·여 관성 2), 모자란 기운을 채우는 해(1). 같으면 가까운 해.
+    const meetYear = [Y_R0, Y_R1, Y_R2].map(y => {
+      const yb = ((y - 4) % 12 + 12) % 12, ys = yStemOf(y);
+      const rel = SajuCore.branchRelation ? SajuCore.branchRelation(pillars.dBranchIdx, yb) : {};
+      const star = SIPSIN_GROUP[getSipsin(pillars.dStemIdx, ys)] === (u.gender === 'F' ? 'gwan' : 'jae');
+      const fill = STEMS[ys].el === ps.weakKey || BRANCHES[yb].el === ps.weakKey;
+      return { y, s: (rel.yukhap ? 3 : 0) + (rel.samhap ? 2 : 0) - (rel.chung ? 2 : 0) + (star ? 2 : 0) + (fill ? 1 : 0) };
+    }).reduce((a, b) => (b.s > a.s ? b : a)).y;
+    const meetWhen = `${meetYear}년 하반기~${meetYear + 1}년 상반기`;
     const dream = u.dream || '이루고픈 천명';
     const fit = calculateDreamFit(pillars.dStem, pillars.dBranch, oheng, dream);
     // 해시 뒷자리가 같은 꼬리글자에 끌려 겹치지 않도록 한 번 더 섞는다 (murmur3 마무리)
@@ -238,7 +249,7 @@ const {
       monthBranchIdx: pillars.mBranchIdx, yearBranchIdx: BRANCHES.indexOf(pillars.yBranch),
       unsung, unsungPlain: UNSUNG_PLAIN[unsung] || '', strength: PH.unsungStrength(unsung),
       weakKey: ps.weakKey, weakCount: counts[ps.weakKey] || 0, wealthEl: ps.wealthEl, wealthCount: ps.wealthCount,
-      counts, groups: grp, domGroup, leakKey, gwanCount: grp.gwan,
+      counts, groups: grp, domGroup, leakKey, gwanCount: grp.gwan, meetYear, meetWhen,
       dreamRel: fit.rel, dream, job: u.job || '현재의 신분', major: u.major || '갈고닦는 무기', hobby: u.hobby || '숨 쉬는 구멍',
       // 적지 않은 칸은 대괄호 자리 표시 대신 자연스러운 말로
       jobLabel: (u.job && u.job !== '현재의 신분') ? `[${u.job}]` : '지금 그대 자리', majorLabel: (u.major && u.major !== '갈고닦는 무기') ? `[${u.major}]` : '그대가 갈고닦는 것',
@@ -392,17 +403,34 @@ const {
     return { bi: at(0), sik: at(1), jae: at(2), gwan: at(3), in: at(4) };
   }
 
+  /** 가장 짙은 십신 계열 고르기 (업데이트 57): 일간 자신은 비겁 수에서 뺀다(명리에서 일간은 비견으로 세지 않는다).
+   *  같은 수면 태어난 달 글자(월지)의 계열 → 태어난 날 글자(일지)의 계열 → 일지 순번으로 돌아가며 고른다.
+   *  전에는 일간까지 세고 같은 수면 늘 비겁이 이겨, 악연 경고 카드의 귀신 설명이 53%에게 같은 단락이었다. */
+  function dominantGroup(grp, keys, dmEl, mBranchEl, dBranchEl, dBranchIdx) {
+    const n = k => (grp[k] || 0) - (k === 'bi' ? 1 : 0);
+    const max = Math.max(...keys.map(n));
+    const tied = keys.filter(k => n(k) === max);
+    if (tied.length === 1) return tied[0];
+    const groupOf = el => ['bi', 'sik', 'jae', 'gwan', 'in'][(EL_KEYS.indexOf(el) - EL_KEYS.indexOf(dmEl) + 5) % 5];
+    for (const el of [mBranchEl, dBranchEl]) { if (el) { const g = groupOf(el); if (tied.includes(g)) return g; } }
+    return tied[(dBranchIdx || 0) % tied.length];
+  }
+
   /** 사주에서 맞춤 문장에 쓸 핵심 값을 뽑는다 */
   function getPersona(dayStemIdx, dayBranchIdx, oheng) {
     const dmEl = EL_KEYS[Math.floor(dayStemIdx / 2)];
     const counts = (oheng && oheng.counts) || { wood: 1, fire: 1, earth: 1, metal: 1, water: 1 };
     // 가장 모자란 오행: 0개인 것이 우선, 없으면 개수가 가장 적은 것
-    let weakKey = (oheng && oheng.weak && oheng.weak.length) ? oheng.weak[0] : null;
-    if (!weakKey) {
+    // 업데이트 57 (2026-12-02 대표님 "네, 고쳐 줘" — marketing/겹침점검_1201.md): 모자란 것이 여럿이면 늘 목록 첫째(나무)를 골라
+    //   등 뒤 귀신이 고목귀로 41% 쏠렸다 → 여럿이면 태어난 날의 기운(일간)에게 요긴한 순서로 고른다:
+    //   나를 낳아 주는 기운 → 내가 다스리는 기운(돈) → 나를 다스리는 기운 → 내가 낳는 기운 → 나와 같은 기운(맨 끝 = 예전 '일간 오행은 제외'와 같은 뜻)
+    let cands = (oheng && oheng.weak && oheng.weak.length) ? oheng.weak.slice() : [];
+    if (!cands.length) {
       const min = Math.min(...EL_KEYS.map(k => counts[k]));
-      const cands = EL_KEYS.filter(k => counts[k] === min);
-      weakKey = cands.find(k => k !== dmEl) || cands[0];   // 동률이면 자기 일간 오행은 '결핍'에서 제외
+      cands = EL_KEYS.filter(k => counts[k] === min);
     }
+    const dmI = EL_KEYS.indexOf(dmEl);
+    const weakKey = [4, 2, 3, 1, 0].map(n => EL_KEYS[(dmI + n) % 5]).find(k => cands.includes(k)) || cands[0];
     const wealthEl = EL_KEYS[(EL_KEYS.indexOf(dmEl) + 2) % 5];   // 내가 극하는 오행 = 재성
     return { dmEl, weakKey, wealthEl, wealthCount: counts[wealthEl] || 0, dayStemIdx, dayBranchIdx };
   }
@@ -1840,7 +1868,8 @@ let currentSajuData = null;
 
     // 누재살 비방·100일 작전을 사주에 맞게 고른다 (예전엔 모두에게 같은 세 줄)
     const grp = sipsinGroupCounts(ps.dmEl, (oheng && oheng.counts) || {});
-    const leakKey = ['bi', 'sik', 'gwan', 'in'].reduce((a, k) => (grp[k] > grp[a] ? k : a), 'bi');
+    const leakKey = (CUR && CUR.leakKey) || ['bi', 'sik', 'gwan', 'in'].reduce((a, k) => (grp[k] > grp[a] ? k : a), 'bi');   // 업데이트 57: 고르는 법은 dominantGroup 하나로 (CUR와 같게)
+    const meetWhen = (CUR && CUR.meetWhen) || `${Y_R0}년 하반기~${Y_R1}년 상반기`;   // 업데이트 57: 인연이 오는 때를 사람마다
     const wealthRemedy = ELEMENT_REMEDIES[ps.wealthEl] || remedy;
     const dayBranchEl = (BRANCHES[dayBranchIdx] && BRANCHES[dayBranchIdx].el) || 'water';
     // ── 사람마다 갈리는 문장 (phrases.js) — 원래 문장은 ORIG에 담아 한 갈래로 남긴다 ──
@@ -1851,7 +1880,7 @@ let currentSajuData = null;
     ORIG.cut = `변명할 기회를 주지 마시오. 서서히 연락 빈도를 줄이고 카톡 답장을 3시간 이상 늦추며 영적 연결고리를 완전히 끊어 내시오.`;
     ORIG.ch2Lookback = `그대를 스쳐 지나간 인연들을 돌아보시오. <strong>처음엔 눈이 멀 것처럼 설레었지만 결국 그대 가슴에 지독한 생채기를 남기고 떠난 자들...</strong> 그들의 냄새를 복기해 보시오.`;
     ORIG.ruinWarn = `이 자를 깊은 연인으로 들이면, 그대 사주의 명예운과 금전운이 3년간 송두리째 잿더미가 되오. 지금 그런 냄새가 나는 자가 주변에 있다면 뒤도 돌아보지 말고 뛰어 도망치시오!`;
-    ORIG.meetWhere = `<strong class="impact-gold">${Y_R0}년 하반기~${Y_R1}년 상반기</strong>, 일이나 학업으로 얽힌 공적인 자리 또는 조용한 이동 중에 우연처럼 마주치게 되오.`;
+    ORIG.meetWhere = `<strong class="impact-gold">${meetWhen}</strong>, 일이나 학업으로 얽힌 공적인 자리 또는 조용한 이동 중에 우연처럼 마주치게 되오.`;
     ORIG.ch3Intro = `그대 사주에는 돈을 버는 재능은 있으나, 담아두는 그릇의 밑바닥에 실금이 가 있어 물이 줄줄 새어나가는 <strong class="impact-red">돈 새는 구멍(누재살)</strong>의 기운이 감돌고 있소.<br><br>
           "돈이 좀 모였다 싶으면 꼭 엉뚱한 곳에서 목돈이 깨지는 상황", 기억나지 않소? 병원비, 가족이나 친구의 부탁, 충동적인 지출 등으로 공든 탑이 무너지는 패턴이오.`;
     ORIG.guard1 = WEALTH_GUARD_BY_COUNT;
@@ -1868,7 +1897,7 @@ let currentSajuData = null;
     const ch2Intro = (c ? ph(PH.CH2_INTRO, null, c, 23) : ORIG.ch2Intro) + (c && c.hourKnown && c.hourSipsin && PH.LOVE_HOUR[c.hourSipsin] ? ' ' + PH.LOVE_HOUR[c.hourSipsin](c) : '');
     const soulTrait = c ? ph(PH.SOUL_TRAIT, c.strength, c) : ORIG.soulTrait;
     const soulKeep = c ? ph(PH.SOUL_KEEP, c.branchKind, c) : '';
-    const kpiComment = c ? (() => { const m = { pot: kpi.potScore, tim: kpi.timScore, w: kpi.wScore, k: kpi.kScore }; const low = Object.keys(m).reduce((a, k) => m[k] < m[a] ? k : a, 'pot'); return PH.KPI_COMMENT[low](c); })() : '';
+    const kpiComment = c ? (() => { const m = { pot: kpi.potScore, tim: kpi.timScore, w: kpi.wScore, k: kpi.kScore }; const low = Object.keys(m).reduce((a, k) => m[k] < m[a] ? k : a, 'pot'); return PH.KPI_COMMENT[low](c) + (PH.KPI_COMMENT_TAIL[low] ? ' ' + PH.KPI_COMMENT_TAIL[low](c) : ''); })() : '';   // 업데이트 57: 한마디가 사실상 두 가지뿐이라 사람마다 다른 뒷말을 붙임
     const ch1Intro = c ? ph(PH.CH1_INTRO, c.domGroup, c) : ORIG.ch1Intro;
     const enemyList = enemiesFor(c);
     const cutLine = c ? ph(PH.CUT, c.strength, { ...c, seed: (c.seed >>> 9) }) : ORIG.cut;
@@ -1997,7 +2026,7 @@ let currentSajuData = null;
         <img class="chapter-photo" src="img/report/ch2.jpg" alt="" loading="lazy" decoding="async">
         <span class="portfolio-section-badge">第二章 · 후각 투시록</span>
         <div class="portfolio-section-title">🕯️ 인연과 사랑의 체취 감별 (벽사신견 후각 투시록)</div>
-        ${keyLineHtml(`피할 연인은 <strong>${(ruinYin && ruinYin.title) || ruin.title}</strong>, 만날 사람은 <strong>${soulmate.title}</strong>${josa(soulmate.title, '을')} 풍기는 <strong>${nobles[0]}</strong> — 시기는 ${Y_R0}년 하반기~${Y_R1}년 상반기.`)}
+        ${keyLineHtml(`피할 연인은 <strong>${(ruinYin && ruinYin.title) || ruin.title}</strong>, 만날 사람은 <strong>${soulmate.title}</strong>${josa(soulmate.title, '을')} 풍기는 <strong>${nobles[0]}</strong> — 시기는 ${meetWhen}.`)}
         <div class="portfolio-text">
           ${ch2Intro}<br><br>
           ${isYoung() ? `그대 앞에 다가올 인연들의 냄새를 미리 맡아 두시오. <strong>처음엔 눈이 멀 것처럼 설레지만 결국 그대 가슴에 생채기를 남기고 떠날 자들...</strong> 그 냄새를 알아 두면 비켜 갈 수 있소.` : lookback}
