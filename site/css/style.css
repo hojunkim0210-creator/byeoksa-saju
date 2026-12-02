@@ -2227,6 +2227,31 @@ body.buy-bar-on .toast-msg { bottom: calc(84px + 68px + env(safe-area-inset-bott
   #viewInput .card { padding: 10px 14px 12px; gap: 7px; }
 }
 
+/* ── 업데이트 58 (2026-12-02): 대문·결과 화면(과 나머지 화면의 단추)을 입력 화면과 같은 말씨로 — 대표님 "결제 제외하고 나머지 수정 바로".
+   입력 화면(업데이트 54·56)에서 걷어낸 것과 같은 것만 걷는다: 주 버튼의 광택·안쪽 금 실선·붉은 빛 번짐, 알약처럼 둥근 단추, 큰 둥근 모서리, 글씨 번짐.
+   분위기(대문 사진·불티·쪽지·먹 붓 띠 제목·그을린 한지·낙관)와 글·색·글꼴은 그대로.
+   결제 쪽(결제 버튼 .btn-pay · 구매 바 · 가격표 · 결제창)은 손대지 않았다. ── */
+:root { --r-btn: 4px; }   /* 보조 버튼·'저장 · 공유' 줄: 10px → 4px */
+/* 주 버튼(결제 버튼 빼고 모든 화면): 평평한 주사색 — 입력 화면의 '무료 풀이 보기'와 같게 */
+.btn-main, .btn-submit:not(.buy-bar-btn), .btn-intro-yes, .btn-scroll-action, .btn-talisman-download { border-radius: 4px; background-image: none; background-color: var(--cinnabar); box-shadow: none; text-shadow: none; font-family: var(--font-display); font-weight: 400; letter-spacing: 0.06em; }
+.btn-main::after, .btn-submit:not(.buy-bar-btn)::after, .btn-intro-yes::after, .btn-scroll-action::after, .btn-talisman-download::after { display: none; }
+.btn-main:active, .btn-submit:not(.buy-bar-btn):active, .btn-intro-yes:active, .btn-scroll-action:active, .btn-talisman-download:active { background-color: var(--cinnabar-deep); box-shadow: none; transform: none; }
+.btn-main { font-size: 18px; }
+/* 돌아가기 단추('← 사주 다시 적기'·'← 대문으로'): 상자 대신 밑줄 글 링크 — 입력 화면 '설화 읽기'와 같게 */
+#viewResult > .btn-nav-back, .feature-nav > .btn-nav-back { position: relative; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid rgba(244, 238, 226, 0.3); border-radius: 0; font-weight: 400; font-size: 13.5px; color: var(--moon-soft); }
+#viewResult > .btn-nav-back:hover, #viewResult > .btn-nav-back:active, .feature-nav > .btn-nav-back:hover, .feature-nav > .btn-nav-back:active { background: none; }
+#viewResult > .btn-nav-back:active, .feature-nav > .btn-nav-back:active { opacity: 0.7; }
+#viewResult > .btn-nav-back::before, .feature-nav > .btn-nav-back::before { content: ''; position: absolute; inset: -9px -6px; }   /* 누름 자리 */
+/* 대문: 위쪽 '설화록'은 글 링크, 인용 종이는 평평하게 */
+.home-topbar-link { padding: 4px 0; border: 0; border-bottom: 1px solid rgba(227, 179, 65, 0.45); border-radius: 0; background: none; }
+.home-topbar-link:active { background: none; opacity: 0.7; }
+#viewLanding .home-topbar-link::before { inset: -9px -6px; }   /* 상자를 걷어 낮아진 만큼 누름 자리를 넓힘 */
+.landing-teaser-box { background-image: none; border: 1px solid var(--paper-line); border-radius: 2px; }
+/* 결과: 큰 둥근 모서리·글씨 번짐 걷기 */
+.character-card { border-radius: 4px; }
+.daeun-item { border-radius: 3px; }
+.section-title, .feature-card-title, .portfolio-section-title, .glance-title { text-shadow: none; }
+
 /* ── 2027 띠별 운세 페이지 (업데이트 49, site/2027/ — tools/zodiac2027/build.js가 만든다) ──
    색·글꼴은 위 :root 그대로. 읽는 면은 한지 카드, 버튼은 주사 현판(.btn-main). */
 .zodiac-page { gap: 18px; padding-top: 14px; }

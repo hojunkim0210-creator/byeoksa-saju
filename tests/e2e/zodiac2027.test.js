@@ -141,7 +141,7 @@ test('휴대폰 375·320 폭에서 13장 모두 가로 넘침 없음, 버튼이 
       assert.ok(r.sw <= r.cw, `${width}px ${f}: 가로 넘침 ${r.sw} > ${r.cw} (${r.over.join(', ')})`);
       assert.deepEqual(r.over, [], `${width}px ${f}: 화면 밖으로 나간 요소`);
       assert.ok(r.btnW > 200, `${width}px ${f}: 버튼 폭 ${r.btnW}`);
-      assert.equal(r.bg, 'rgb(165, 42, 31)', `${width}px ${f}: 버튼이 주사 현판 색이 아님(CSS가 안 붙음)`);
+      assert.equal(r.bg, 'rgb(168, 42, 32)', `${width}px ${f}: 버튼이 주사 현판 색이 아님(CSS가 안 붙음)`);
       assert.deepEqual(page._errors, [], `${f}: 화면 오류`);
       await ctx.close();
     }

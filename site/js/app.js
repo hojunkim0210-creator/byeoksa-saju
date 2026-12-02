@@ -103,7 +103,8 @@ const {
     const idxOf = s => BRANCHES.findIndex(b => s.includes('(' + b.char + ')'));
     const score = s => { const i = idxOf(s); if (i < 0) return 0; const r = SajuCore.branchRelation(dayBranchIdx, i); return (r.yukhap ? 3 : 0) + (r.samhap ? 2 : 0) - (r.chung ? 3 : 0); };
     const sa = score(pair[0]), sb = score(pair[1]);
-    if (sa === sb) return dayBranchIdx % 2 ? [pair[1], pair[0]] : pair;
+    // 업데이트 58: 예전 홀짝(dayBranchIdx % 2)은 태어난 날의 두 글자가 늘 같은 홀짝이라 사실상 일간이 정해 버렸다(갑·무·경은 늘 소띠 → 소띠 26%). 둘씩 묶은 순번으로 가른다
+    if (sa === sb) return (dayBranchIdx >> 1) % 2 ? [pair[1], pair[0]] : pair;
     return sa > sb ? pair : [pair[1], pair[0]];
   }
   // 멀리할 사람의 냄새 제목 (2026-11-03): 음간(을·정·신·계)은 phrases.js RUIN_YIN의 제목으로 — 같은 오행이라고 다섯 명 중 셋이 같은 제목을 받지 않게
@@ -1660,7 +1661,9 @@ let currentSajuData = null;
     const loveMain = isYoung() ? youngLove
       : (c ? ((c.seed >>> 5) % 5 === 0 ? ORIG.sniffLove : ((c.seed >>> 6) & 1 ? PH.SNIFF_LOVE2 : PH.SNIFF_LOVE)[c.branchGroup](c)) : ORIG.sniffLove);
     const wealthMain = c ? ph(PH.SNIFF_WEALTH, c.leakKey, c) : ORIG.sniffWealth;
-    const careerMain = c ? ph(PH.SNIFF_CAREER, String(c.dreamRel), c, 47) : ORIG.sniffCareer;
+    // 업데이트 58: 꿈 칸을 비운 손님(대부분)은 세 문장 중 하나만 받았다 → 절반은 '가장 짙은 계열'에 맞는 문장(꿈을 적은 손님이 받던 다섯 문장)으로
+    const careerByGroup = c && c.dreamRel === -1 && ((c.seed >>> 5) & 1) ? PH.SNIFF_CAREER[{ bi: 0, sik: 1, jae: 2, gwan: 3, in: 4 }[c.domGroup]] : null;
+    const careerMain = c ? (careerByGroup ? careerByGroup(c) : ph(PH.SNIFF_CAREER, String(c.dreamRel), c, 47)) : ORIG.sniffCareer;
     document.getElementById('sniffLoveText').innerHTML = 
       loveMain + `<br><span class="sniff-personal">🐾 특히 ${EL_NAME[ps.dmEl]} 기운 사람인 그대에게 가장 해로운 건 <strong class="impact-red">[${ruinTitleFor(ps, c)}]</strong>를 풍기는 자라오.</span>`;
 

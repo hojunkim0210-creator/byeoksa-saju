@@ -211,3 +211,28 @@ test("입력 화면 가안: 벽사견 사진이 화면 맨 위에 끝에서 끝�
     await ctx.close();
   }
 });
+
+// ── 업데이트 58 (2026-12-02 대표님 "결제 제외하고 나머지 수정 바로"): 대문·결과 화면의 단추도 입력 화면과 같은 말씨로 — 결제 쪽은 그대로
+test("대문·결과: 주 버튼은 광택·빛 번짐 없는 주사색, 돌아가기·'설화록'은 밑줄 글 링크, 결제 버튼·구매 바는 예전 그대로", async () => {
+  const { ctx, page } = await openPage(browser, { width: 375, height: 667 });
+  await page.evaluate(() => { const m = document.getElementById('introGateModal'); if (m) m.style.display = 'none'; });
+  const cs = (sel, pseudo) => page.evaluate(([sel, pseudo]) => { const el = document.querySelector(sel); if (!el) return null; const c = getComputedStyle(el, pseudo || null); return { img: c.backgroundImage, bg: c.backgroundColor, shadow: c.boxShadow, radius: c.borderTopLeftRadius, bt: c.borderTopWidth, bb: c.borderBottomWidth, display: c.display, text: el.textContent.trim() }; }, [sel, pseudo]);
+  const start = await cs('#viewLanding .btn-main'), startAfter = await cs('#viewLanding .btn-main', '::after'), lore = await cs('.home-topbar-link'), teaser = await cs('.landing-teaser-box');
+  assert.equal(start.img, 'none', '대문 버튼 광택'); assert.equal(start.bg, 'rgb(168, 42, 32)'); assert.equal(start.shadow, 'none', '대문 버튼 빛 번짐'); assert.equal(start.radius, '4px'); assert.equal(startAfter.display, 'none', '안쪽 금 실선');
+  assert.match(start.text, /^벽사 사주 풀이 시작하기/, '버튼 글은 그대로');   // 뒤의 ➔는 화면에서 감추는 글자
+  assert.equal(lore.bt, '0px'); assert.equal(lore.bb, '1px'); assert.equal(lore.radius, '0px'); assert.equal(lore.text, '설화록');
+  assert.equal(teaser.img, 'none'); assert.equal(teaser.radius, '2px');
+  // 결과 화면
+  await page.evaluate(() => { calculateSaju(1990, 3, 10, {}); goToStep(3); }); await page.waitForTimeout(300);
+  const back = await cs('#viewResult > .btn-nav-back'), share = await cs('#viewResult .share-fold-summary'), card = await cs('#viewResult .character-card'), title = await page.evaluate(() => getComputedStyle(document.querySelector('#viewResult .section-title')).textShadow);
+  assert.equal(back.bg, 'rgba(0, 0, 0, 0)'); assert.equal(back.bt, '0px'); assert.equal(back.bb, '1px'); assert.equal(back.radius, '0px'); assert.equal(back.text, '← 사주 다시 적기');
+  assert.equal(share.radius, '4px'); assert.equal(card.radius, '4px'); assert.equal(title, 'none', '제목 글씨 번짐');
+  const hit = await page.evaluate(() => { const b = document.querySelector('#viewResult > .btn-nav-back'); const r = b.getBoundingClientRect(); const a = getComputedStyle(b, '::before'); return r.height - 2 * parseFloat(a.top); });
+  assert.ok(hit >= 44, '돌아가기 누름 자리 ' + hit);
+  // 결제 쪽은 손대지 않았다: 구매 바 버튼·결제 버튼은 예전 현판 모습 그대로
+  const buy = await cs('#buyBar .buy-bar-btn'), pay = await cs('.btn-pay');
+  assert.match(buy.img, /linear-gradient/, '구매 바 버튼이 바뀜'); assert.equal(buy.radius, '8px');
+  assert.match(pay.img, /linear-gradient/, '결제 버튼이 바뀜'); assert.equal(pay.radius, '8px');
+  assert.deepEqual(page._errors, []);
+  await ctx.close();
+});

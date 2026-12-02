@@ -67,3 +67,32 @@ test("리포트: '인연이 오는 때'가 핵심 줄과 본문에서 같고, '�
   assert.ok(seenWhen.size >= 2, '여섯 사람의 인연이 오는 때가 모두 같음: ' + [...seenWhen]);
   assert.ok(seenTail.size >= 4, '여섯 사람의 지표 한마디가 거의 같음: ' + seenTail.size);
 });
+
+// ── 업데이트 58 (2026-12-02 대표님 "결제 제외하고 나머지 수정 바로"): 귀인 띠·후각 감별 '일' 한 줄의 쏠림
+test("생일 600개: 귀인 띠가 한 띠로 몰리지 않고(전: 소띠 26%), 꿈을 비운 손님의 후각 감별 '일' 한 줄이 세 문장에 갇히지 않는다", async () => {
+  const { ctx, page } = await openPage(browser, { width: 390, height: 844 });
+  const r = await page.evaluate(() => {
+    let seed = 58; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const noble = {}, career = {}; let bad = 0;
+    for (let i = 0; i < 600; i++) {
+      const y = 1955 + Math.floor(rnd() * 50), m = 1 + Math.floor(rnd() * 12), d = 1 + Math.floor(rnd() * 28);
+      document.getElementById('year').value = y; document.getElementById('month').value = m; document.getElementById('day').value = d;
+      document.getElementById('hourSelect').value = String(Math.floor(rnd() * 13) - 1); document.getElementById('gender').value = rnd() < 0.5 ? 'M' : 'F';
+      document.getElementById('calendarType').value = 'solar'; document.getElementById('userDream').value = '';
+      calculateSaju(y, m, d, {});
+      noble[CUR.noble] = (noble[CUR.noble] || 0) + 1;
+      const t = document.getElementById('sniffCareerText').textContent.replace(/\s+/g, ' ').trim();
+      const k = t.replace(/\d{4}/g, '#').slice(0, 60); career[k] = (career[k] || 0) + 1;
+      if (!t || /undefined|NaN|\[이루고픈 천명\]/.test(t) || !/이직·독립|가장 좋은 때/.test(t)) bad++;
+    }
+    return { noble, career, bad };
+  });
+  assert.equal(r.bad, 0, "후각 감별 '일' 한 줄이 깨진 사람");
+  const nb = share(r.noble), cr = share(r.career);
+  assert.ok(Object.keys(nb).length >= 10, '귀인 띠 갈래 ' + Object.keys(nb).length);
+  assert.ok(Math.max(...Object.values(nb)) <= 21, '귀인 띠 쏠림 ' + JSON.stringify(nb));
+  assert.ok(Object.keys(cr).length >= 8, "후각 '일' 갈래 " + Object.keys(cr).length);   // 전: 3갈래 (34·34·32%)
+  assert.ok(Math.max(...Object.values(cr)) <= 24, "후각 '일' 쏠림 " + Math.max(...Object.values(cr)));
+  assert.deepEqual(page._errors, []);
+  await ctx.close();
+});
