@@ -213,7 +213,7 @@ test("입력 화면 가안: 벽사견 사진이 화면 맨 위에 끝에서 끝�
 });
 
 // ── 업데이트 58 (2026-12-02 대표님 "결제 제외하고 나머지 수정 바로"): 대문·결과 화면의 단추도 입력 화면과 같은 말씨로 — 결제 쪽은 그대로
-test("대문·결과: 주 버튼은 광택·빛 번짐 없는 주사색, 돌아가기·'설화록'은 밑줄 글 링크, 결제 버튼·구매 바는 예전 그대로", async () => {
+test("대문·결과: 주 버튼은 광택·빛 번짐 없는 주사색, 돌아가기·'설화록'은 밑줄 글 링크, 결제 버튼·구매 바도 같은 모습", async () => {
   const { ctx, page } = await openPage(browser, { width: 375, height: 667 });
   await page.evaluate(() => { const m = document.getElementById('introGateModal'); if (m) m.style.display = 'none'; });
   const cs = (sel, pseudo) => page.evaluate(([sel, pseudo]) => { const el = document.querySelector(sel); if (!el) return null; const c = getComputedStyle(el, pseudo || null); return { img: c.backgroundImage, bg: c.backgroundColor, shadow: c.boxShadow, radius: c.borderTopLeftRadius, bt: c.borderTopWidth, bb: c.borderBottomWidth, display: c.display, text: el.textContent.trim() }; }, [sel, pseudo]);
@@ -229,10 +229,30 @@ test("대문·결과: 주 버튼은 광택·빛 번짐 없는 주사색, 돌아�
   assert.equal(share.radius, '4px'); assert.equal(card.radius, '4px'); assert.equal(title, 'none', '제목 글씨 번짐');
   const hit = await page.evaluate(() => { const b = document.querySelector('#viewResult > .btn-nav-back'); const r = b.getBoundingClientRect(); const a = getComputedStyle(b, '::before'); return r.height - 2 * parseFloat(a.top); });
   assert.ok(hit >= 44, '돌아가기 누름 자리 ' + hit);
-  // 결제 쪽은 손대지 않았다: 구매 바 버튼·결제 버튼은 예전 현판 모습 그대로
+  // 업데이트 59 (대표님 "네, 맞춰 줘"): 구매 바 버튼·결제 버튼도 평평한 주사색 — 모양만, 글은 그대로
   const buy = await cs('#buyBar .buy-bar-btn'), pay = await cs('.btn-pay');
-  assert.match(buy.img, /linear-gradient/, '구매 바 버튼이 바뀜'); assert.equal(buy.radius, '8px');
-  assert.match(pay.img, /linear-gradient/, '결제 버튼이 바뀜'); assert.equal(pay.radius, '8px');
+  assert.equal(buy.img, 'none'); assert.equal(buy.bg, 'rgb(168, 42, 32)'); assert.equal(buy.shadow, 'none'); assert.equal(buy.radius, '4px'); assert.equal(buy.text, '봉인 풀기');
+  assert.equal(pay.img, 'none'); assert.equal(pay.bg, 'rgb(168, 42, 32)'); assert.equal(pay.radius, '4px');
+  assert.deepEqual(page._errors, []);
+  await ctx.close();
+});
+
+
+// ── 업데이트 59 (2026-12-02): 업데이트 58의 주 버튼 규칙이 카카오페이 버튼까지 붉게 칠해 붉은 바탕에 붉은 글씨(대비 1.4:1)가 됐었다 — 다시 생기지 않게
+test('결제창: 카드·카카오페이 버튼과 구매 바 버튼의 글씨가 제 바탕 위에서 또렷하다(대비 4.5 이상), 카카오페이는 한지 바탕 테두리 버튼', async () => {
+  const { ctx, page } = await openPage(browser, { width: 375, height: 667 });
+  await page.evaluate(() => { const m = document.getElementById('introGateModal'); if (m) m.style.display = 'none'; calculateSaju(1990, 3, 10, {}); goToStep(3); PAYMENT.mode = 'portone'; renderPaymentMode(); openPaymentModal(); });
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => {
+    const L = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+    const one = sel => { const el = document.querySelector(sel); const c = getComputedStyle(el); const a = L(c.color), b = L(c.backgroundColor); return { shown: c.display !== 'none', color: c.color, bg: c.backgroundColor, img: c.backgroundImage, border: c.borderTopWidth + ' ' + c.borderTopColor, contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), text: el.textContent.trim() }; };
+    return { pay: one('#payButton'), kakao: one('#payKakaoButton'), buy: one('#buyBar .buy-bar-btn'), bundle: one('.btn-pay.btn-pay-bundle'), agree: !!document.getElementById('payAgree'), onclick: document.getElementById('payButton').getAttribute('onclick') + ' / ' + document.getElementById('payKakaoButton').getAttribute('onclick') };
+  });
+  for (const k of ['pay', 'kakao', 'buy', 'bundle']) { assert.ok(r[k].contrast >= 4.5, `${k} 글씨 대비 ${r[k].contrast.toFixed(2)} (${r[k].color} / ${r[k].bg})`); assert.equal(r[k].img, 'none', k + ' 광택'); }
+  assert.ok(r.kakao.shown, '카카오페이 버튼이 보여야 한다(스위치 켜짐)');
+  assert.equal(r.kakao.bg, 'rgb(230, 214, 179)', '카카오페이 버튼은 한지 바탕'); assert.equal(r.kakao.color, 'rgb(134, 31, 23)'); assert.match(r.kakao.border, /^1(\.5)?px rgb\(168, 42, 32\)$/);   // 1.5px 테두리(배율 1 화면에서는 1px로 계산됨)
+  assert.match(r.kakao.text, /^카카오페이로 [\d,]+원 결제하기$/); assert.match(r.pay.text, /원 결제하고 봉인 풀기$/);
+  assert.ok(r.agree, '결제 동의 칸'); assert.equal(r.onclick, "startPayment() / startPayment('kakaopay')", '결제 버튼이 부르는 것은 그대로');
   assert.deepEqual(page._errors, []);
   await ctx.close();
 });

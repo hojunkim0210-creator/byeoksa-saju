@@ -2252,6 +2252,21 @@ body.buy-bar-on .toast-msg { bottom: calc(84px + 68px + env(safe-area-inset-bott
 .daeun-item { border-radius: 3px; }
 .section-title, .feature-card-title, .portfolio-section-title, .glance-title { text-shadow: none; }
 
+/* ── 업데이트 59 (2026-12-02): 결제 쪽 버튼도 같은 말씨로 — 대표님 "네, 맞춰 줘". 모양만 바꾼다(결제 흐름·동의 칸·글·가격은 그대로).
+   ① 고침: 업데이트 58의 주 버튼 규칙(.btn-submit)이 결제창의 카카오페이 버튼(.btn-submit.btn-kakao)까지 붉게 칠해
+      붉은 바탕에 붉은 글씨(대비 1.4:1)가 됐다 → 한지 바탕 + 주사 테두리로 되돌림(이 규칙이 업데이트 58 규칙보다 뒤·더 구체적).
+   ② 결제 버튼(.btn-pay)·구매 바 버튼(.buy-bar-btn)도 광택·안쪽 금 실선·빛 번짐 없는 평평한 주사색. 테두리형 단품 버튼(.btn-pay-single)은 테두리형 그대로. ── */
+.btn-submit.btn-kakao { background-color: var(--paper); background-image: none; color: var(--cinnabar-deep); border: 1.5px solid var(--cinnabar); box-shadow: none; text-shadow: none; letter-spacing: 0.02em; }
+.btn-submit.btn-kakao:active { filter: brightness(0.95); box-shadow: none; transform: none; }
+.btn-submit.btn-kakao:disabled { filter: none; opacity: 0.6; }
+.btn-pay:not(.btn-pay-single), .btn-submit.buy-bar-btn { border-radius: 4px; background-image: none; background-color: var(--cinnabar); box-shadow: none; text-shadow: none; font-family: var(--font-display); font-weight: 400; letter-spacing: 0.06em; }
+.btn-pay::after, .btn-submit.buy-bar-btn::after { display: none; }
+.btn-pay:not(.btn-pay-single):active, .btn-submit.buy-bar-btn:active { background-color: var(--cinnabar-deep); box-shadow: none; transform: none; }
+.btn-pay.btn-pay-single { border-radius: 4px; font-family: var(--font-display); font-weight: 400; letter-spacing: 0.04em; }
+.btn-pay.btn-pay-single:active { filter: brightness(0.95); box-shadow: none; transform: none; }
+/* 가격표 상자의 큰 둥근 모서리도 같이 */
+.plan-card { border-radius: 4px; }
+
 /* ── 2027 띠별 운세 페이지 (업데이트 49, site/2027/ — tools/zodiac2027/build.js가 만든다) ──
    색·글꼴은 위 :root 그대로. 읽는 면은 한지 카드, 버튼은 주사 현판(.btn-main). */
 .zodiac-page { gap: 18px; padding-top: 14px; }
