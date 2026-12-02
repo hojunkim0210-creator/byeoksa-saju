@@ -2197,6 +2197,36 @@ body.buy-bar-on .toast-msg { bottom: calc(84px + 68px + env(safe-area-inset-bott
 .tab-seal { width: auto; height: 24px; border: 0; font-size: 18px; color: var(--moon-soft); }
 .tab-item.active .tab-seal { background: none; border: 0; color: var(--yellow); }
 
+/* ── 업데이트 56 (2026-12-01): 입력 화면 '가안 · 눈매를 머리에' — 대표님 "첫 들어온 사주 입력창 디자인 너무 밋밋하다" → 시안 가·나·다 중 "가안으로".
+   사진(mung.jpg)·색·글꼴·글은 그대로. 60px 네모 초상을 화면 맨 위 가로 띠로 키워 벽사견 눈이 손님을 내려다보게 하고, 아래쪽은 밤 바탕에 녹인다.
+   종이·밑줄 칸·주사 버튼은 업데이트 54 그대로. (시안: marketing/디자인시안_1201/) ── */
+#viewInput { position: relative; gap: 10px; }
+/* 사진 띠: 좌우는 body 여백(18px, 폭 380 이하 14px)만큼, 위는 화면 여백(14px)만큼 밖으로 내어 화면 끝까지 */
+#viewInput .gaze-header { flex-direction: column; align-items: stretch; gap: 0; margin: -14px -18px 0; }
+#viewInput .gaze-avatar-box { width: auto; height: 150px; border-radius: 0; box-shadow: none; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%); }
+#viewInput .gaze-avatar-img { object-position: center 30%; }
+/* 벽사견 말: 사진이 어둠에 잠기는 자리 위로 살짝 올려 잇는다 (글씨 뒤 그림자는 사진 위에서 읽히게 하는 것) */
+#viewInput .gaze-speech { position: relative; margin-top: -30px; padding: 0 18px; font-size: 16px; line-height: 1.6; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+/* '설화 읽기': 사진 오른쪽 위에 얹는다 */
+#viewInput .btn-nav-back { position: absolute; top: 14px; right: 0; z-index: 3; color: var(--moon); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+#viewInput .card { padding: 14px 18px 12px; gap: 10px; }
+@media (max-width: 380px) {
+  #viewInput .gaze-header { margin-left: -14px; margin-right: -14px; }
+  #viewInput .gaze-speech { padding: 0 14px; }
+}
+/* 넓은 화면(가운데 460px 기둥): 사진 띠의 양옆도 어둠에 녹인다 */
+@media (min-width: 497px) {
+  #viewInput .gaze-avatar-box { height: 170px; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%), linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 58%, transparent 100%), linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+}
+/* 키 작은 화면: 사진 띠를 낮춰 '무료 풀이 보기'가 첫 화면 안에 */
+@media (max-height: 700px) { #viewInput .gaze-avatar-box { height: 124px; } }
+@media (max-height: 660px) { #viewInput .gaze-avatar-box { height: 92px; } #viewInput .gaze-avatar-img { object-position: center 38%; } }   /* 601~617 높이의 '음력'(윤달 줄)에서 붙은 버튼이 윗줄을 덮지 않게 */   /* 띠가 낮아지면 눈이 어둠에 잠기므로 사진을 조금 올려 눈을 띠 안에 */
+@media (max-height: 600px) {
+  #viewInput .gaze-avatar-box { width: auto; height: 84px; }
+  #viewInput .gaze-speech { margin-top: -24px; font-size: 14px; }
+  #viewInput .card { padding: 10px 14px 12px; gap: 7px; }
+}
+
 /* ── 2027 띠별 운세 페이지 (업데이트 49, site/2027/ — tools/zodiac2027/build.js가 만든다) ──
    색·글꼴은 위 :root 그대로. 읽는 면은 한지 카드, 버튼은 주사 현판(.btn-main). */
 .zodiac-page { gap: 18px; padding-top: 14px; }

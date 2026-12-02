@@ -157,7 +157,7 @@ test('대문: 설화록을 닫자마자 다시 열어도 그대로 열려 있다
 });
 
 // ── 업데이트 54 (2026-11-25 대표님 "A안으로"): 입력 화면 '한지 서식' — 빛 번짐·광택·동그라미·둥근 칸을 걷어낸 모습이 그대로인지
-test("입력 화면 A안: 칸은 밑줄만, 사진은 네모(빛나는 동그라미 아님), 버튼은 광택·빛 번짐 없는 주사색, 하단 메뉴는 상자 없이 글자만", async () => {
+test("입력 화면 A안: 칸은 밑줄만, 사진은 빛나는 동그라미가 아니고, 버튼은 광택·빛 번짐 없는 주사색, 하단 메뉴는 상자 없이 글자만", async () => {
   const { ctx, page } = await openPage(browser, { width: 375, height: 667 });
   await toInput(page);
   const r = await page.evaluate(() => {
@@ -169,7 +169,7 @@ test("입력 화면 A안: 칸은 밑줄만, 사진은 네모(빛나는 동그라
       photo: document.querySelector('#viewInput .gaze-avatar-img').getAttribute('src'), speech: document.querySelector('#viewInput .gaze-speech').textContent.replace(/\s+/g, ' ').trim() };
   });
   assert.equal(r.inputBg, 'rgba(0, 0, 0, 0)'); assert.equal(r.inputTop, '0px'); assert.equal(r.inputBottom, '1px'); assert.equal(r.inputRadius, '0px');
-  assert.equal(r.avatarRadius, '3px'); assert.ok(!/3\.5px/.test(r.avatarShadow), '금색 굵은 테두리');
+  assert.equal(r.avatarRadius, '0px'); assert.equal(r.avatarShadow, 'none', '금색 테두리');   // 업데이트 56: 네모 초상 → 화면 위 가로 띠
   assert.equal(r.btnImg, 'none', '버튼 광택(그라데이션)'); assert.equal(r.btnBg, 'rgb(168, 42, 32)'); assert.equal(r.btnShadow, 'none', '버튼 빛 번짐'); assert.equal(r.btnAfter, 'none', '버튼 안쪽 금 실선');
   assert.equal(r.cardImg, 'none'); assert.equal(r.sealBorder, '0px'); assert.equal(r.sealBg, 'rgba(0, 0, 0, 0)'); assert.equal(r.sealColor, 'rgb(227, 179, 65)');
   assert.equal(r.backBg, 'rgba(0, 0, 0, 0)'); assert.equal(r.backRadius, '0px');
@@ -179,4 +179,35 @@ test("입력 화면 A안: 칸은 밑줄만, 사진은 네모(빛나는 동그라
   await page.focus('#month');
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('month')).borderBottomColor), 'rgb(168, 42, 32)');
   await ctx.close();
+});
+
+// ── 업데이트 56 (2026-12-01 대표님 "입력창 디자인 너무 밋밋하다" → "가안으로"): 벽사견 사진을 화면 맨 위 가로 띠로 크게
+test("입력 화면 가안: 벽사견 사진이 화면 맨 위에 끝에서 끝까지, 아래는 어둠에 녹고, 말·'설화 읽기'·종이가 그 아래로 — 가로 넘침 없이", async () => {
+  for (const [w, h] of [[375, 667], [320, 568], [414, 736], [1440, 900]]) {
+    const { ctx, page } = await openPage(browser, { width: w, height: h });
+    await toInput(page);
+    const r = await page.evaluate(() => {
+      const g = s => document.querySelector(s).getBoundingClientRect();
+      const av = g('#viewInput .gaze-avatar-box'), sp = g('#viewInput .gaze-speech'), card = g('#viewInput .card'), back = g('#viewInput .btn-nav-back'), bt = g('#viewInput .btn-submit'), tab = g('#tabBar');
+      const cs = getComputedStyle(document.querySelector('#viewInput .gaze-avatar-box'));
+      const img = document.querySelector('#viewInput .gaze-avatar-img');
+      return { vw: document.documentElement.clientWidth, over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        av: [av.left, av.top, av.width, av.height].map(Math.round), mask: cs.maskImage || cs.webkitMaskImage, spTop: Math.round(sp.top), spBottom: Math.round(sp.bottom), cardTop: Math.round(card.top),
+        backIn: back.top >= av.top && back.bottom <= av.bottom && back.right <= av.right + 1, backH: Math.round(back.height),
+        slack: Math.round(tab.top - bt.bottom), src: img.getAttribute('src'), alt: img.getAttribute('alt'), fit: getComputedStyle(img).objectFit };
+    });
+    const tag = `${w}×${h}`;
+    assert.equal(r.over, 0, tag + ' 가로 넘침');
+    assert.equal(r.av[1], 0, tag + ' 사진이 화면 맨 위에서 시작');
+    if (w <= 496) { assert.equal(r.av[0], 0, tag + ' 사진이 왼쪽 끝부터'); assert.equal(r.av[2], r.vw, tag + ' 사진이 오른쪽 끝까지'); }
+    else assert.equal(r.av[2], 496, tag + ' 넓은 화면은 가운데 기둥 폭');
+    assert.ok(r.av[3] >= 84 && r.av[3] <= 170, tag + ' 사진 띠 높이 ' + r.av[3]);
+    assert.match(r.mask, /linear-gradient/, tag + ' 사진 아래가 어둠에 녹음');
+    assert.ok(r.spTop < r.av[1] + r.av[3] && r.spBottom > r.av[1] + r.av[3] - 6, tag + ' 벽사견 말이 사진 끝자락에 걸쳐 이어짐');
+    assert.ok(r.cardTop >= r.spBottom, tag + ' 종이는 말 아래');
+    assert.ok(r.backIn, tag + " '설화 읽기'가 사진 오른쪽 위 안에");
+    assert.ok(r.slack >= 8, tag + ' 버튼이 하단 메뉴 위 ' + r.slack);
+    assert.equal(r.src, 'mung.jpg'); assert.equal(r.alt, '응시하는 벽사신견'); assert.equal(r.fit, 'cover');
+    await ctx.close();
+  }
 });
