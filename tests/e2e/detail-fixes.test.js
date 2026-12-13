@@ -16,11 +16,12 @@ test('구매 바: 하단 메뉴와 같은 밤색 띠(불투명 — 뒤의 글자
   const { ctx, page } = await openPage(browser, { width: 375, height: 667 });
   await page.evaluate(() => { const m = document.getElementById('introGateModal'); if (m) m.style.display = 'none'; calculateSaju(1990, 3, 10, {}); goToStep(3); PAYMENT.mode = 'portone'; renderPaymentMode(); });
   await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(400);   // 업데이트 61: 구매 바는 절반쯤 읽어야 올라온다
   const r = await page.evaluate(lumSrc => {
     const L = eval(lumSrc); const cs = s => getComputedStyle(document.querySelector(s));
     const bar = cs('#buyBar'), name = cs('#buyBar .buy-bar-name'), price = cs('#buyBar .buy-bar-price'), btn = cs('#buyBar .buy-bar-btn');
     const con = (a, b) => (Math.max(L(a), L(b)) + 0.05) / (Math.min(L(a), L(b)) + 0.05);
-    return { shown: !document.getElementById('buyBar').hidden, bg: bar.backgroundColor, img: bar.backgroundImage, blur: bar.backdropFilter || bar.webkitBackdropFilter || 'none', tab: cs('#tabBar').backgroundColor,
+    return { shown: !document.getElementById('buyBar').hidden && document.getElementById('buyBar').classList.contains('is-up'), bg: bar.backgroundColor, img: bar.backgroundImage, blur: bar.backdropFilter || bar.webkitBackdropFilter || 'none', tab: cs('#tabBar').backgroundColor,
       top: bar.borderTopWidth + ' ' + bar.borderTopColor, name: con(name.color, bar.backgroundColor), price: con(price.color, bar.backgroundColor), btnBg: btn.backgroundColor, btn: con(btn.color, btn.backgroundColor),
       onclick: document.querySelector('#buyBar .buy-bar-btn').getAttribute('onclick'), text: document.getElementById('buyBar').innerText.replace(/\s+/g, ' ').trim() };
   }, LUM);

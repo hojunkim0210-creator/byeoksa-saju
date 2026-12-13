@@ -113,15 +113,24 @@ test('카카오페이 전용 채널 키를 적어 두면(KCP가 별도 사이트
   await ctx.close();
 });
 
-// 2026-11-01 벤치마킹(포스텔러 상품 페이지의 '구매하기 7,700원' 바): 잠긴 결과 화면에는 하단 메뉴 위에 가격 + '봉인 풀기' 바가 늘 보인다
-test('결과 화면 하단 구매 바: 잠긴 동안만 가격과 함께 보이고, 누르면 결제창, 열리면 사라진다', async () => {
+// 2026-11-01 벤치마킹(포스텔러 상품 페이지의 '구매하기 7,700원' 바): 잠긴 결과 화면의 가격 + '봉인 풀기' 바.
+// 업데이트 61 (개선안 3-1): 처음부터 하단 메뉴 위에 떠 있던 것 → 결과 화면에서는 하단 메뉴를 숨기고, 구매 바는 풀이를 절반쯤 읽었을 때 맨 아래에서 올라온다
+test('결과 화면 하단 구매 바: 잠긴 동안만, 절반쯤 읽으면 맨 아래에서 올라오고, 누르면 결제창, 열리면 사라진다', async () => {
   const { ctx, page } = await openPage(browser);
   assert.ok(await page.isHidden('#buyBar'), '대문에서는 없음');
   await fillAndSubmit(page, ME);
-  assert.ok(await page.isVisible('#buyBar'), '잠긴 결과 화면: 보임');
+  assert.ok(await page.isHidden('#tabBar'), '결과 화면: 하단 메뉴 숨김');
+  assert.ok(await page.isHidden('#buyBar'), '결과 화면 맨 위: 구매 바는 아직 내려가 있다');
+  const scrollTo = f => page.evaluate(f => { window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f); }, f).then(() => page.waitForTimeout(400));
+  await scrollTo(0.3); assert.ok(await page.isHidden('#buyBar'), '30% 읽음: 아직');
+  await scrollTo(0.55); assert.ok(await page.isVisible('#buyBar'), '절반 넘게 읽음: 올라옴');
+  await scrollTo(0.2); assert.ok(await page.isHidden('#buyBar'), '위로 되돌아가면 다시 내려간다');
+  await scrollTo(1); assert.ok(await page.isVisible('#buyBar'), '맨 끝: 보임');
+  const end = await page.evaluate(() => { const b = document.getElementById('buyBar').getBoundingClientRect(), last = document.querySelector('#viewResult .more-reads').getBoundingClientRect(); return { barTop: b.top, lastBottom: last.bottom }; });
+  assert.ok(end.lastBottom <= end.barTop + 1, `맨 끝 줄이 구매 바에 가리지 않는다: ${JSON.stringify(end)}`);
   assert.match(await page.textContent('#buyBar'), /4,900원/);
-  const r = await page.evaluate(() => { const b = document.getElementById('buyBar').getBoundingClientRect(), t = document.getElementById('tabBar').getBoundingClientRect(); return { bBottom: b.bottom, tTop: t.top, bLeft: b.left, bRight: b.right, vw: innerWidth }; });
-  assert.ok(r.bBottom <= r.tTop + 1 && r.bLeft >= 0 && r.bRight <= r.vw, `하단 메뉴 바로 위, 화면 안: ${JSON.stringify(r)}`);
+  const r = await page.evaluate(() => { const b = document.getElementById('buyBar').getBoundingClientRect(), t = { top: innerHeight }; return { bBottom: b.bottom, tTop: t.top, bLeft: b.left, bRight: b.right, vw: innerWidth }; });
+  assert.ok(Math.abs(r.bBottom - r.tTop) <= 1 && r.bLeft >= 0 && r.bRight <= r.vw, `화면 맨 아래에 붙어, 화면 안: ${JSON.stringify(r)}`);
   await page.click('.buy-bar-btn'); await page.waitForTimeout(200);
   assert.ok(await page.isVisible('#paymentModal'), '누르면 결제창');
   await page.click('#payButton'); await page.waitForTimeout(400);   // 테스트 결제 → 리포트 열림

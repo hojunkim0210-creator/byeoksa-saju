@@ -582,6 +582,26 @@ let currentSajuData = null;
     bar.hidden = !on;
     document.body.classList.toggle('buy-bar-on', on);
     const p = document.getElementById('buyBarPrice'); if (p && on) p.textContent = `${won(priceFor('report').final)}원`;
+    syncBuyBarScroll();
+  }
+  /** 업데이트 61 (개선안 3-1): 구매 바는 풀이를 절반쯤 읽었을 때 올라온다 — 첫 화면부터 아래 132px(하단 메뉴 + 구매 바)를 차지하던 것을 걷는다.
+   *  결과 화면에서는 하단 메뉴를 숨기고(body.is-reading) 구매 바가 그 자리(맨 아래)에 선다. 위로 되돌아가면 다시 내려간다. */
+  function syncBuyBarScroll() {
+    const bar = document.getElementById('buyBar'); if (!bar) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const up = !bar.hidden && (max <= 0 || window.scrollY >= max * 0.5);
+    bar.classList.toggle('is-up', up);
+    document.body.classList.toggle('buy-bar-up', up);
+  }
+  let _buyBarTick = false;
+  const onBuyBarScroll = () => { if (_buyBarTick) return; _buyBarTick = true; requestAnimationFrame(() => { _buyBarTick = false; syncBuyBarScroll(); }); };
+  window.addEventListener('scroll', onBuyBarScroll, { passive: true });
+  window.addEventListener('resize', onBuyBarScroll);
+  /** 결과 화면 오른쪽 위 '저장 · 공유' → 단추가 있는 자리로 (업데이트 61). 긴 화면이라 미끄러지지 않고 바로 간다 */
+  function scrollToShare() {
+    const card = document.getElementById('shareCard'); if (!card) return;
+    card.scrollIntoView({ block: 'start' });
+    const t = document.getElementById('shareCardTitle'); if (t && t.focus) { try { t.focus({ preventScroll: true }); } catch (e) {} }
   }
   // ── 긴 단락 '더 보기' 접기 (2026-11-01 벤치마킹: 포스텔러 '… 더 보기'): data-fold="줄 수" 요소를 그 줄 수까지만 보이고, 넘치면 '더 보기' 단추를 단다.
   //    글은 지우지 않는다(문구 보존 테스트·인쇄는 전부). 요소가 화면에 그려진 뒤에 재야 하므로 보이는 화면에만 건다 ──
@@ -613,9 +633,10 @@ let currentSajuData = null;
   function showView(id) {
     document.querySelectorAll('.app-container > .view-step').forEach(v => { v.style.display = (v.id === id) ? 'flex' : 'none'; });
     tidyTitles(document.getElementById(id));
+    document.body.classList.toggle('is-reading', id === 'viewResult');   // 결과 화면에서는 하단 메뉴를 숨긴다 (업데이트 61)
     updateBuyBar(id);
     if (id === 'viewResult' && _resultFoldsDirty) { _resultFoldsDirty = false; applyFolds(document.getElementById('viewResult')); }
-    if (id === 'viewLanding') trackOnce('home'); else if (id === 'viewInput') { trackOnce('input'); syncMoreFields(); }   // 어디서 빠지는지 보려고 (업데이트 45, 탭 하나에 한 번)
+    if (id === 'viewLanding') trackOnce('home'); else if (id === 'viewInput') { trackOnce('input'); syncMoreFields(); syncSegments(); }   // 어디서 빠지는지 보려고 (업데이트 45, 탭 하나에 한 번)
     // 하단 메뉴: 지금 화면에 해당하는 칸을 표시
     document.querySelectorAll('#tabBar .tab-item').forEach(t => {
       const on = (t.dataset.views || '').split(' ').includes(id);
@@ -625,6 +646,7 @@ let currentSajuData = null;
     // 업데이트 52: 10년 운 줄이 늘 첫 칸(1세)에서 시작해, 마흔 넘은 손님은 '현재' 칸이 화면 밖이었다 → 결과 화면이 뜰 때 '현재' 칸을 가운데로 (페이지는 안 움직임)
     if (id === 'viewResult') { const ds = document.getElementById('daeunScroll'), cur = ds && ds.querySelector('.current-daeun'); if (cur) ds.scrollLeft = Math.max(0, cur.offsetLeft - (ds.clientWidth - cur.offsetWidth) / 2); }
     window.scrollTo(0, 0);   // 업데이트 51: 화면은 바로 바뀌는데 스크롤만 미끄러져 올라가 출렁였고, '움직임 줄이기' 설정도 무시했다 (원래: behavior 'smooth')
+    syncBuyBarScroll();   // 화면이 바뀌면 맨 위에서 시작하므로 구매 바는 내려가 있다 (업데이트 61)
   }
 
   /** 하단 메뉴 '내 사주': 이미 본 풀이가 있으면 그 화면, 리포트를 열었으면 리포트, 아니면 입력 화면(저장된 생년월일은 미리 채움) */
@@ -803,6 +825,7 @@ let currentSajuData = null;
     if (sel) sel.value = l ? 'lunar' : 'solar';
     if (leap) leap.checked = !!(l && l.leap);
     syncLeapBox(sel);
+    syncSegments();   // 두 칸 단추도 값에 맞춘다 (업데이트 61)
   }
   /** 입력 화면에 생년월일·시간을 다시 채운다 — 음력으로 넣었던 손님(l)은 음력 그대로, 밤 자시(late)는 적은 날짜와 '밤 자시' 그대로 */
   function fillBirthInput(s, l, late, hour) {
@@ -828,6 +851,31 @@ let currentSajuData = null;
     m.addEventListener('input', e => { if (typed(e) && /^(?:[2-9]|0[1-9])$/.test(m.value) && !d.value) go(d); });
     const back = (el, prev) => el.addEventListener('keydown', e => { if (e.key === 'Backspace' && !el.value && !(el.validity && el.validity.badInput)) { e.preventDefault(); go(prev); } });
     back(m, y); back(d, m);
+  }
+
+  /** 업데이트 61 (개선안 2-2): 성별·양력/음력을 한 번 누르는 두 칸 단추로.
+   *  값은 가려 둔 고르기 칸(select#gender·#calendarType)에 그대로 둔다 — 단추는 그 값을 바꾸고 change를 알릴 뿐이라
+   *  계산·저장·불러오기·윤달 칸(syncLeapBox)은 예전 코드 그대로다. 값이 프로그램으로 바뀌면 syncSegments가 단추를 맞춘다. */
+  function syncSegments() {
+    document.querySelectorAll('.seg[data-for]').forEach(seg => {
+      const sel = document.getElementById(seg.dataset.for); if (!sel) return;
+      seg.querySelectorAll('.seg-btn').forEach(b => { const on = b.dataset.v === sel.value; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    });
+  }
+  function wireSegments() {
+    document.querySelectorAll('.seg[data-for]').forEach(seg => {
+      const sel = document.getElementById(seg.dataset.for); if (!sel) return;
+      const pick = v => { if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); } syncSegments(); };
+      seg.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.seg-btn'); if (b) pick(b.dataset.v); });
+      seg.addEventListener('keydown', e => {   // 라디오 묶음처럼 화살표로 옮긴다
+        const step = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0; if (!step) return;
+        const btns = Array.prototype.slice.call(seg.querySelectorAll('.seg-btn')), i = btns.findIndex(b => b.getAttribute('aria-checked') === 'true');
+        const next = btns[(i + step + btns.length) % btns.length];
+        e.preventDefault(); pick(next.dataset.v); next.focus();
+      });
+      sel.addEventListener('change', syncSegments);
+    });
+    syncSegments();
   }
 
   // 업데이트 51: 알림을 닫은 뒤 고칠 칸에 바로 커서를 둔다 (알림 문장은 그대로)
@@ -1114,6 +1162,7 @@ let currentSajuData = null;
       lunar, late
     };
     saveProfile({ y, m, d, hour: hourVal, gender: genderVal, ...(lunar ? { lunar } : {}), ...(late ? { late: true } : {}) });
+    renderChapterToc();   // 결제 안내 구역의 '봉인된 여섯 장' 목차 (업데이트 61)
     applyPaidState();
     tidyTitles(document.getElementById('viewResult'));
     unbracketBlankDream(document.getElementById('viewResult'));
@@ -1829,6 +1878,37 @@ let currentSajuData = null;
     setKeyLine('daeunCard', `지금은 <strong>${activeItem.ageStart}세부터의 10년 운(${activeItem.stemObj.char}${activeItem.branchObj.char})</strong> 한복판, 만 ${currentAge}세${nextItem ? ` · <strong>${nextItem.ageStart}세</strong>에 다음 10년 운(${nextItem.stemObj.char}${nextItem.branchObj.char})으로 바뀌오` : ''}.`, '.daeun-header');   // 제목이 .daeun-header 안에 있어 그 뒤에 (업데이트 39, 검수 11번 — 전엔 카드 맨 위에 붙었다)
   }
 
+  /** 업데이트 61 (개선안 3-5): 결제 안내 구역(가격표 위)의 '봉인된 여섯 장' 목차.
+   *  장 이름과 핵심 줄은 방금 만든 리포트(#unlockedReportContainer)에서 그대로 읽는다 — 목차와 리포트가 어긋나지 않게.
+   *  핵심 줄은 글자를 흐리게 가려 둔다(봉인). 한 줄 소개는 무료 풀이에 이미 나온 사실(태어난 날·타고난 기운·모자란 기운)로만 쓴다.
+   *  6장은 판매 구역이라 장 이름을 풀어 쓴다(리포트 안의 장 제목은 그대로). */
+  function renderChapterToc() {
+    const box = document.getElementById('tocBox'), list = document.getElementById('tocList'); if (!box || !list) return;
+    const c = CUR, sd = currentSajuData;
+    const cards = Array.prototype.slice.call(document.querySelectorAll('#unlockedReportContainer .portfolio-section-card, #unlockedReportContainer .talisman-section-card'));
+    if (!c || !sd || cards.length !== 6) { box.hidden = true; list.innerHTML = ''; return; }
+    const e = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const E = EL_NAME[c.stemEl], W = EL_NAME[c.weakKey], D = `${sd.dStem.char}${sd.dBranch.char}`;
+    const lines = [
+      `${E} 기운 사람인 그대에게 유독 들러붙는 얼굴 셋과 끊는 법을 적었소.`,
+      `태어난 날 ${D}의 인연 — 피할 냄새와 만날 냄새, 만나는 때를 적었소.`,
+      `그대 사주에서 돈이 새는 길과 돈이 붙는 방위를 짚고, 막는 법 셋을 적었소.`,
+      `${E} 기운 사람인 그대에게 세 해가 각각 어떤 운으로 드는지, 한 해씩 적었소.`,
+      `그대에게 가장 모자란 ${W} 기운을 채우는 소품과, 내일부터 할 일 셋을 적었소.`,
+      `태어난 날 ${D} 두 글자를 한 장에 새겨, 저장해 간직할 수 있게 하였소.`
+    ];
+    const text = (card, sel) => ((card.querySelector(sel) || {}).textContent || '').replace(/\s+/g, ' ').trim();
+    list.innerHTML = cards.map((card, i) => {
+      const no = text(card, '.portfolio-section-badge').split('·')[0].trim();
+      const name = i === 5 ? '그대 글자를 새긴 마무리 한 장' : text(card, '.portfolio-section-title');
+      const key = i === 5 ? '' : text(card, '.key-line-text');
+      return `<li class="toc-item"><span class="toc-no">${e(no)}</span><div class="toc-body"><strong class="toc-name">${e(name)}</strong>` +
+        `<p class="toc-line">${e(lines[i])}</p>${key ? `<p class="toc-key" aria-hidden="true">${e(key)}</p>` : ''}</div><span class="toc-seal" aria-hidden="true">封</span></li>`;
+    }).join('');
+    box.hidden = false;
+    tidyTitles(box);
+  }
+
   /** 다섯 기운 표 아래 한 줄 (업데이트 60, 개선안 3-4): 표에는 글자가 있는데 풀이는 그 기운이 '가장 모자란다'고 해서 어긋나 보이던 것 —
    *  실제로 고른 법(getPersona: 가장 적은 기운 가운데 태어난 날의 기운에게 요긴한 순서)을 그대로 적는다. 지어낸 이유는 쓰지 않는다.
    *  없는 기운이 딱 하나면 표만 봐도 알므로 말하지 않는다. */
@@ -2253,7 +2333,7 @@ let currentSajuData = null;
 
     function openPaymentModal() {
       const m = document.getElementById('paymentModal');
-      const slot = document.getElementById('reportPromo'); if (slot && !slot.innerHTML) slot.innerHTML = promoRowHtml() + (EVENT.enabled ? eventRowHtml() : '');   // 무료 이벤트 코드 칸은 켰을 때만 (업데이트 45)
+      const slot = document.getElementById('reportPromo'); if (slot && !slot.innerHTML) slot.innerHTML = EVENT.enabled ? codeRowHtml() : promoRowHtml();   // 이벤트를 켰을 때는 할인 코드·무료 이벤트 코드를 한 칸으로 (업데이트 61, 전: 칸 둘)
       if (!m.dataset.promoBound) { m.addEventListener('promo', () => { renderPaymentMode(); renderCouponLines(); }); m.dataset.promoBound = '1'; }
       renderPaymentMode(); renderCouponLines(); m.style.display = 'flex';
       track('payopen');
@@ -2354,7 +2434,8 @@ let currentSajuData = null;
   function applyPromoCode(raw) {
     const code = String(raw || '').trim().toUpperCase();
     if (!code) return;
-    if (EVENT.enabled && !PROMO_CODES[code] && EVENT_CODE_RE.test(code)) { showToast("무료 이벤트 코드는 아래 '무료 이벤트 코드' 칸에 넣으시오."); return; }   // 업데이트 45
+    // 무료 이벤트 코드를 할인 코드 칸에 넣은 경우 — 천명 리포트 결제창은 한 칸이 알아서 가르므로(applyAnyCode), 여기는 상품(신년운세·궁합·묶음) 결제창에서만 온다
+    if (EVENT.enabled && !PROMO_CODES[code] && isEventCodeShape(code)) { showToast('무료 이벤트 코드는 천명 리포트 결제창의 코드 칸에 넣으시오.'); return; }   // 업데이트 45 → 61 (원래: "무료 이벤트 코드는 아래 '무료 이벤트 코드' 칸에 넣으시오.")
     if (!PROMO_CODES[code]) { showToast('그런 코드는 냄새가 안 나오. 다시 확인하시오.'); return; }
     if (activeCoupon()) { showToast('이미 할인이 걸려 있소. 할인은 한 번에 한 건이오.'); return; }
     if (grantCoupon('code:' + code)) { showToast(`🎁 ${PROMO_CODES[code]} 적용! 유료 풀이 1건 ${won(SHARE_DISCOUNT.amount)}원 할인.`); renderPaymentMode(); }
@@ -2367,12 +2448,25 @@ let currentSajuData = null;
   }
   // 무료 이벤트 코드 (업데이트 45): 맞으면 결제 없이 천명 리포트를 연다(이 기기·이 생년월일). 한 번 쓰면 끝인지는 서버(/api/code)가 본다.
   //   기록은 결제 기록 자리에 'event-code' 표시로 둔다 — 결제 취소 확인(verifyStoredPayments)은 'byeoksa-'로 시작하는 결제만 물으므로 건드리지 않는다.
-  const EVENT_CODE_RE = /^[0-9A-Z]{4}-?[0-9A-Z]{4}-?[0-9A-Z]{4}$/;   // 할인 칸에 무료 코드를 넣었는지 알아보는 꼴
-  function eventRowHtml() {
-    return `<details class="promo-fold event-fold"><summary>무료 이벤트 코드를 받았으면 여기를 누르세요</summary>` +
-      `<p class="event-note">이벤트로 받은 무료 코드를 넣으면 결제 없이 천명 리포트(6개 장)가 열립니다. 코드 하나에 한 번, 이 기기·이 생년월일로만 열리며 만 19세 이상만 쓸 수 있습니다. 할인 코드(1,000원)는 위 칸에 넣어 주세요.</p>` +
-      `<div class="promo-row"><input type="text" class="promo-input event-input" maxlength="20" placeholder="무료 코드 12자리" aria-label="무료 이벤트 코드" autocapitalize="characters" autocomplete="off" spellcheck="false">` +
-      `<button type="button" class="promo-apply event-apply" onclick="redeemEventCode(this.previousElementSibling.value, this)">코드로 봉인 풀기</button></div></details>`;
+  // 무료 이벤트 코드의 꼴: 글자·숫자만 남기면 12자리. 서버(functions/api/code.js normalizeCode)가 하이픈·빈칸·다른 기호를 모두 지우고 보므로 화면도 같은 법으로 본다.
+  //   제미나이 2차 리뷰(2026-12-13)에서 찾음: 하이픈만 허용하는 꼴(/^[0-9A-Z]{4}-?…$/)로 가르니, 코드 칸을 하나로 합친 뒤 'ABCD EFGH JKMN'처럼 띄어 쓴 코드가
+  //   할인 코드로 잘못 가 "그런 코드는 냄새가 안 나오"가 떴다(전에는 무료 코드 칸이 따로라 서버가 받아 주었다).
+  const isEventCodeShape = code => String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').length === 12;
+  /** 천명 리포트 결제창의 코드 칸 (업데이트 61, 개선안 4-3): 할인 코드 칸과 무료 이벤트 코드 칸 둘이던 것을 하나로.
+   *  넣은 코드의 꼴(12자리 4-4-4)을 보고 무료 이벤트 코드면 서버에 묻고(redeemEventCode), 아니면 할인 코드로 본다(applyPromoCode).
+   *  단추 글에 '무료 이벤트 코드'를 남겨, 코드를 받은 손님이 받은 안내와 같은 낱말을 찾을 수 있게 한다. */
+  function codeRowHtml() {
+    return `<details class="promo-fold"><summary>할인 코드·무료 이벤트 코드가 있으면 여기를 누르세요</summary>` +
+      `<p class="event-note">이벤트로 받은 무료 코드를 넣으면 결제 없이 천명 리포트(6개 장)가 열립니다. 코드 하나에 한 번, 이 기기·이 생년월일로만 열리며 만 19세 이상만 쓸 수 있습니다. 할인 코드(1,000원)도 이 칸에 넣으면 됩니다.</p>` +
+      `<div class="promo-row"><input type="text" class="promo-input" maxlength="20" placeholder="코드 입력" aria-label="할인 코드 또는 무료 이벤트 코드" autocapitalize="characters" autocomplete="off" spellcheck="false">` +
+      `<button type="button" class="promo-apply" onclick="applyAnyCode(this.previousElementSibling.value, this)">코드 적용</button></div></details>`;
+  }
+  function applyAnyCode(raw, btn) {
+    const code = String(raw || '').trim().toUpperCase();
+    if (!code) { showToast('받은 코드를 넣으시오.'); return; }
+    if (EVENT.enabled && !PROMO_CODES[code] && isEventCodeShape(code)) { redeemEventCode(raw, btn); return; }
+    applyPromoCode(raw);
+    const ov = btn && btn.closest && btn.closest('.modal-overlay'); if (ov) ov.dispatchEvent(new CustomEvent('promo'));   // 할인이 걸렸으면 결제창 값을 다시 그린다
   }
   async function redeemEventCode(raw, btn) {
     if (!EVENT.enabled || !currentSajuData) return;
@@ -2435,7 +2529,12 @@ let currentSajuData = null;
     return `💬 친구에게 사이트를 공유하면 유료 풀이 1건 <strong>${won(SHARE_DISCOUNT.amount)}원 할인</strong> <button class="link-btn" onclick="shareSite()">공유하기</button>`;
   }
   function renderCouponLines() {
-    document.querySelectorAll('[data-coupon-line]').forEach(el => { el.innerHTML = couponLineHtml(el.dataset.couponLine); el.hidden = !el.innerHTML; });
+    document.querySelectorAll('[data-coupon-line]').forEach(el => {
+      // data-coupon-when: 'active' = 할인이 걸려 있을 때만(값 옆), 'invite' = 아직 없을 때의 공유 권유만 (업데이트 61 — 결제창에서 두 자리로 나눔). 없으면 둘 다
+      const when = el.dataset.couponWhen, active = !!priceFor(el.dataset.couponLine).coupon;
+      const html = (!when || (when === 'active') === active) ? couponLineHtml(el.dataset.couponLine) : '';
+      el.innerHTML = html; el.hidden = !html;
+    });
     if (window.BYEOKSA_SHOP) window.BYEOKSA_SHOP.renderShopShelf();
     renderPlanBox();
   }
@@ -3094,6 +3193,7 @@ let currentSajuData = null;
     applyFolds(document.getElementById('viewLanding'));   // 대문 설화 단락 '더 보기' 접기 (2026-11-01)
     syncLeapBox(document.getElementById('calendarType'));   // 뒤로 가기 등으로 '음력'이 되살아난 경우 윤달 칸도 맞춘다 (업데이트 44)
     wireBirthAutoAdvance();   // 생년월일을 적는 대로 다음 칸으로 (업데이트 60)
+    wireSegments();           // 성별·양력/음력 두 칸 단추 (업데이트 61)
     const params = new URLSearchParams(window.location.search);
     trackVisitOnce();
     trackSourceOnce();   // 어디서 왔나 (업데이트 50) — 주소 꼬리를 지우기 전에, 방문과 같은 요청에 실린다

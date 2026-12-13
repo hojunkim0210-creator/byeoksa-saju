@@ -1989,10 +1989,7 @@ body.buy-bar-on { padding-bottom: calc(96px + 68px + env(safe-area-inset-bottom)
 /* 🎟️ 무료 코드 이벤트 (업데이트 45): 할인 코드 칸과 같은 모양, 아래에 안내 한 줄 — EVENT.enabled 를 켰을 때만 나온다 */
 .promo-fold + .promo-fold { margin-top: 10px; }
 .promo-fold .event-note { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }   /* 결제창 글(.modal-box p)보다 작게 */
-.event-fold[open] .promo-row { margin-top: 8px; }
-.event-fold .promo-row { flex-wrap: wrap; }   /* 12자리 코드가 다 보이게 입력칸은 한 줄 전체, 단추는 그 아래 */
-.event-input { flex: 1 1 100%; text-transform: uppercase; letter-spacing: 0.06em; }   /* 코드는 대문자로 보이게 (넣을 때 대소문자는 상관없음) */
-.event-apply { flex: 1 1 100%; white-space: nowrap; }
+/* (업데이트 61: 무료 코드 칸을 할인 코드 칸과 하나로 합쳐 .event-fold·.event-input·.event-apply 규칙은 지움 — 대문자 표시는 .modal-box .promo-input 이 맡는다) */
 
 /* 결제 확인이 끊겼을 때 남는 안내 상자 (업데이트 47): 결제창과 같은 한지 상자, 결제 번호는 끊기지 않게 줄바꿈 */
 .pay-fail-id { margin: 10px 0 14px; padding: 10px 12px; border: 1px solid var(--paper-line); border-radius: 6px; background: rgba(255, 250, 240, 0.7); font-size: 14px; color: var(--ink-soft); word-break: break-all; }
@@ -2333,6 +2330,112 @@ body.buy-bar-on .toast-msg { bottom: calc(84px + 68px + env(safe-area-inset-bott
 .slip-wide.home-2027-link span { border-bottom: 0; }
 .slip-wide .slip-desc { padding-bottom: 0; text-wrap: balance; }   /* 좁은 폰에서 끝 낱말 하나만 둘째 줄로 떨어지던 것 */
 .slip-wide .slip-seal { top: 50%; bottom: auto; right: 22px; margin-top: -17px; }
+
+
+/* ══ 업데이트 61 (2026-12-13): 개선안 2묶음 — 화면 짜임을 바꾸는 것. 대표님 "네, 시작해 줘" (계획: marketing/개선안_1211_계획.md) ══ */
+/* 1-1 하단 메뉴 6칸 → 4칸 (대문·내 사주·궁합·오늘 운세). 벽사 패는 '오늘 운세' 화면 안 단추로, 묻기는 대문 쪽지로 */
+.tab-bar { grid-template-columns: repeat(4, 1fr); }
+.feature-next { align-self: stretch; min-height: 44px; }
+/* 3-1 결과 화면: 하단 메뉴를 숨겨 읽는 자리를 넓히고, 구매 바는 절반쯤 읽었을 때 맨 아래에서 올라온다 (app.js syncBuyBarScroll).
+   전에는 처음부터 하단 메뉴(65px) + 구매 바(67px)가 화면의 20%를 덮었다 */
+body.is-reading .tab-bar { display: none; }
+body.is-reading { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+body.is-reading.buy-bar-on { padding-bottom: calc(28px + 68px + env(safe-area-inset-bottom)); }
+html:has(body.is-reading) { scroll-padding-bottom: 16px; }
+html:has(body.buy-bar-up) { scroll-padding-bottom: calc(68px + 16px + env(safe-area-inset-bottom)); }
+.buy-bar { bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); visibility: hidden; transform: translateY(100%); transition: transform 0.22s ease-out, visibility 0s linear 0.22s; }
+.buy-bar.is-up { visibility: visible; transform: none; transition: transform 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .buy-bar, .buy-bar.is-up { transition: none; } }
+body.is-reading .toast-msg { bottom: calc(24px + env(safe-area-inset-bottom)); }
+body.is-reading.buy-bar-up .toast-msg { bottom: calc(24px + 68px + env(safe-area-inset-bottom)); }
+/* 결과 맨 끝 '다른 풀이 보기' — 하단 메뉴 대신 */
+.more-reads { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 4px; padding-top: 22px; border-top: 1px solid var(--night-line); }
+.more-reads-title, .share-card-title { font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.4; color: var(--moon); text-align: center; }
+.more-reads > .btn-nav-back { align-self: center; position: relative; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid rgba(244, 238, 226, 0.3); border-radius: 0; font-weight: 400; font-size: 13.5px; color: var(--moon-soft); }
+.more-reads > .btn-nav-back::before { content: ''; position: absolute; inset: -9px -6px; }
+.more-reads > .btn-nav-back:active { opacity: 0.7; background: none; }
+/* 3-2 저장·공유: 맨 위 큰 상자 → 오른쪽 위 작은 글 링크 + 풀이를 다 읽은 자리의 단추 묶음 */
+#viewResult { position: relative; }
+.result-share-link { position: absolute; top: 14px; right: 0; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid rgba(244, 238, 226, 0.3); border-radius: 0; font: inherit; font-size: 13.5px; line-height: 1.45; color: var(--moon-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.result-share-link::before { content: ''; position: absolute; inset: -9px -6px; }
+.result-share-link:active { opacity: 0.7; }
+.result-share-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.share-card { display: flex; flex-direction: column; gap: 12px; width: 100%; scroll-margin-top: 18px; }   /* '저장 · 공유' 글 링크로 왔을 때 제목이 화면 맨 위에 붙지 않게 */
+.share-card-title:focus { outline: none; }
+@media print { .result-share-link, .share-card, .more-reads, .feature-next { display: none !important; } }
+/* 4-1 결제창(천명 리포트·상품): 오른쪽 위 닫기 + 휴대폰에서는 아래에서 올라오는 창 + 촘촘한 간격.
+   전에는 375×667에서 처음 열면 환불 안내 링크·만 19세 안내·코드 줄이 붙어 있는 결제 버튼 묶음 밑에 가려 있었다. 결제 버튼·동의 칸·흐름은 그대로 */
+#paymentModal .modal-box, #productModal .modal-box { gap: 10px; padding-top: 20px; }
+.modal-box > .modal-x { position: sticky; top: -14px; z-index: 4; align-self: flex-end; flex: none; width: 40px; height: 40px; margin: -14px -12px -36px 0; padding: 0; background: var(--paper); border: 0; border-radius: 4px; font-family: var(--font-body); font-size: 26px; line-height: 1; color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.modal-box > .modal-x:active { background: var(--paper-deep); }
+.modal-box > .modal-x:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: -2px; }
+#paymentModal .modal-box h3, #productModal .modal-box h3 { padding: 0 30px; font-size: 19px; line-height: 1.4; }
+#paymentModal .modal-box > p:not(.payment-notice):not(.payment-tip):not(.coupon-line), #productModal .modal-box > p:not(.payment-notice):not(.payment-tip):not(.coupon-line) { font-size: 14.5px; line-height: 1.65; }
+#paymentModal .product-info, #productModal .product-info { gap: 3px 10px; padding: 10px 12px; line-height: 1.55; }
+#paymentModal .payment-notice, #productModal .payment-notice { font-size: 13px !important; line-height: 1.6 !important; padding: 8px 10px; }
+.modal-box .payment-tip { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); text-align: left; }
+#paymentModal .pay-actions, #productModal .pay-actions { gap: 8px; padding: 8px 20px 12px; }
+#paymentModal .pay-agree, #productModal .pay-agree { padding: 8px 10px; font-size: 13px; line-height: 1.5; }
+#paymentModal .promo-fold summary, #productModal .promo-fold summary { padding: 3px 0; }
+@media (max-width: 496px) {
+  #paymentModal, #productModal { align-items: flex-end; padding: 10px 0 0; }
+  #paymentModal .modal-box, #productModal .modal-box { max-width: none; max-height: calc(100vh - 10px); max-height: calc(100dvh - 10px); border-radius: 6px 6px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  #paymentModal .pay-actions, #productModal .pay-actions { bottom: calc(-20px - env(safe-area-inset-bottom)); }
+}
+.modal-box > .coupon-line { margin: 0; font-size: 13px; line-height: 1.6; text-align: left; }
+.modal-box .promo-input { text-transform: uppercase; }   /* 코드는 대문자로 보이게(넣을 때 대소문자는 상관없다) — 합치기 전 무료 코드 칸의 꾸밈을 이어받음 */
+.modal-box input::placeholder { color: var(--ink-soft); opacity: 1; }   /* 코드 칸 안내 글씨: 흐린 회갈색(#9C8E7C, 대비 3.1)이라 잘 안 보였다 → 먹-연 */
+/* 키 작은 폰: 붙어 있는 결제 버튼 묶음과 글 간격을 조금 더 줄여, 코드 줄·환불 안내가 처음부터 보이게 */
+@media (max-width: 496px) and (max-height: 700px) {
+  #paymentModal .pay-actions, #productModal .pay-actions { gap: 6px; padding: 6px 20px 10px; }
+  #paymentModal .pay-actions .btn-submit, #productModal .pay-actions .btn-submit { padding-top: 12px; padding-bottom: 12px; }
+  #paymentModal .pay-agree, #productModal .pay-agree { padding: 6px 10px; }
+}
+@media (max-width: 496px) and (max-height: 620px) {
+  #paymentModal .modal-box, #productModal .modal-box { gap: 8px; padding-top: 16px; }
+  #paymentModal .modal-box h3, #productModal .modal-box h3 { font-size: 18px; }
+  #paymentModal .modal-box > p:not(.payment-notice):not(.payment-tip):not(.coupon-line), #productModal .modal-box > p:not(.payment-notice):not(.payment-tip):not(.coupon-line) { font-size: 14px; line-height: 1.55; }
+  .modal-box > .modal-x { top: -12px; margin: -12px -12px -36px 0; }   /* 이 높이에서는 안쪽 위 여백 16px·틈 8px — 닫기는 위에서 4px, 제목은 16px */
+  #paymentModal .product-info, #productModal .product-info { padding: 8px 10px; font-size: 13px; line-height: 1.5; }
+}
+/* 궁합·오늘의 운세·묻기·신년운세의 생년월일 칸도 입력 화면(업데이트 60)처럼 단위 글자(년·월·일)를 칸 오른쪽에 (extras.js birthFieldsHtml).
+   이 화면들의 칸은 상자 모양이라 글자를 상자 안 오른쪽에 둔다 */
+.unit-field { position: relative; display: block; flex: 1 1 0; min-width: 0; }
+.unit-field--year { flex-grow: 1.3; }
+.unit-field > input[type="number"] { width: 100%; padding-left: 10px; padding-right: 28px; }
+.unit-field > input[type="number"]::placeholder { font-size: 14px; letter-spacing: -0.02em; }
+.unit-label { position: absolute; top: 0; right: 11px; bottom: 0; display: flex; align-items: center; font-family: var(--font-display); font-size: 15px; line-height: 1; color: var(--ink-soft); pointer-events: none; }
+/* 3-5 결제 안내 구역의 '봉인된 여섯 장' 목차 (가격표 위) — 옆으로 미는 한지 여섯 장, 장마다 붉은 도장 封, 핵심 줄은 흐리게 가려 둔다.
+   세로로 늘어놓으니 1,000px이 되어 가격표를 밀어내서, '10년 운 줄'처럼 옆으로 미는 줄로 했다 */
+.toc-box { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.toc-box[hidden] { display: none; }
+.toc-title { font-family: var(--font-display); font-size: 19px; line-height: 1.4; color: var(--moon); text-align: center; }
+.toc-list { list-style: none; display: flex; gap: 10px; margin: 0; padding: 2px 0 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.toc-list:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.toc-item { position: relative; flex: 0 0 78%; max-width: 280px; scroll-snap-align: start; display: flex; flex-direction: column; padding: 13px 14px 13px; border-radius: var(--r-paper); background-color: var(--paper); background-image: var(--paper-grain); color: var(--ink); }
+.toc-no { display: block; margin-bottom: 2px; font-family: var(--font-display); font-size: 12.5px; line-height: 1.5; letter-spacing: 0.04em; color: var(--cinnabar-deep); }
+.toc-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.toc-name { padding-right: 36px; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.toc-line { font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); }
+.toc-key { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 13px; line-height: 1.6; color: var(--ink); filter: blur(4.5px); -webkit-user-select: none; user-select: none; pointer-events: none; }
+.toc-seal { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 3px; background: var(--cinnabar); color: #F7E3B0; font-family: var(--font-display); font-size: 17px; line-height: 1; transform: rotate(5deg); }
+.toc-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--moon-soft); text-align: center; }
+@media print { .toc-box { display: none !important; } }
+/* 2-2 입력 화면 성별·양력/음력: 한 번 누르는 두 칸 단추 — 밑줄 칸과 같은 말씨(고른 칸은 먹색 굵은 글씨 + 주사 밑줄). 값은 가려 둔 고르기 칸에 있다 */
+#viewInput .seg { display: flex; flex: 1 1 0; min-width: 0; }
+#viewInput .seg-btn { position: relative; flex: 1 1 0; min-width: 0; padding: 8px 2px 9px; background: none; border: 0; border-bottom: 1px solid var(--ink-soft); border-radius: 0; font-family: var(--font-body); font-size: 16px; line-height: 19px; color: var(--ink-soft); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }   /* 줄 높이 19px = 전의 고르기 칸과 같은 높이(37px) — 첫 화면 자리가 늘지 않게 */
+#viewInput .seg-btn::before { content: ''; position: absolute; inset: -4px 0; }   /* 누름 자리 45px */
+#viewInput .seg-btn[aria-checked="true"] { padding-bottom: 8px; border-bottom: 2px solid var(--cinnabar); color: var(--ink); }   /* 굵은 글씨는 쓰지 않는다 — 굵은 글꼴 조각을 첫 화면에서 더 받게 된다 */
+#viewInput .seg-btn:active { background: rgba(43, 35, 29, 0.05); }
+#viewInput .seg-btn:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: -2px; }
+#viewInput .card select.seg-native { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); opacity: 0; pointer-events: none; }
+#viewInput .seg-row { position: relative; }
+@media (max-height: 600px) { #viewInput .seg-btn { padding: 4px 2px 5px; } #viewInput .seg-btn[aria-checked="true"] { padding-bottom: 4px; } }
+/* 1-4 대문 보따리: 무엇이 대표이고 묶음이 얼마 덜 드는지 한눈에 */
+.shop-note { margin: -4px 2px 2px; font-size: 13.5px; line-height: 1.5; color: var(--moon-soft); text-align: center; }
+.shop-badge { display: inline-block; margin-left: 7px; padding: 1px 6px 0; border: 1px solid var(--cinnabar); border-radius: 2px; font-family: var(--font-body); font-size: 11.5px; font-weight: 700; line-height: 1.5; letter-spacing: 0.04em; color: var(--cinnabar-deep); vertical-align: 2px; }
+.shop-save { font-size: 12px; font-weight: 700; color: var(--cinnabar-deep); }
+.shop-save[hidden] { display: none; }
 
 /* ── 2027 띠별 운세 페이지 (업데이트 49, site/2027/ — tools/zodiac2027/build.js가 만든다) ──
    색·글꼴은 위 :root 그대로. 읽는 면은 한지 카드, 버튼은 주사 현판(.btn-main). */

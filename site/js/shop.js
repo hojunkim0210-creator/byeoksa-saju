@@ -80,6 +80,7 @@
     const pr = priceFor(productId);
     const live = PAYMENT.mode === 'portone';
     $('productModalBody').innerHTML = `
+      <button type="button" class="modal-x" aria-label="닫기" onclick="closePaymentModal()">×</button>
       <h3>${title}</h3>
       <p>${desc}</p>
       <dl class="product-info">
@@ -88,10 +89,11 @@
         <dt>제공</dt><dd>${provide}</dd>
         <dt>다시 보기</dt><dd>${again}</dd>
       </dl>
-      <p class="payment-notice">결제 후 내용이 열리면 디지털 콘텐츠의 특성상 청약철회(환불)가 제한됩니다. 내용이 열리지 않았거나 정상적으로 보이지 않으면 환불해 드립니다. <a href="legal.html#refund" target="_blank" rel="noopener">환불 안내 보기</a></p>
-      <p class="payment-notice">만 19세 미만은 법정대리인(부모님 등)의 동의를 받아 결제해 주십시오. 동의 없이 결제한 경우 본인 또는 법정대리인이 취소할 수 있습니다.</p>
-      <p class="coupon-line" data-coupon-line="${productId}" hidden>${couponLineHtml(productId)}</p>
       ${promoRowHtml()}
+      <p class="payment-notice">결제 후 내용이 열리면 디지털 콘텐츠의 특성상 청약철회(환불)가 제한됩니다. 내용이 열리지 않았거나 정상적으로 보이지 않으면 환불해 드립니다. <a href="legal.html#refund" target="_blank" rel="noopener">환불 안내 보기</a></p>
+      <p class="coupon-line" data-coupon-line="${productId}" hidden>${couponLineHtml(productId)}</p>
+      <p class="payment-notice">만 19세 미만은 법정대리인(부모님 등)의 동의를 받아 결제해 주십시오. 동의 없이 결제한 경우 본인 또는 법정대리인이 취소할 수 있습니다.</p>
+      <p class="payment-tip">인스타그램·카카오톡 등 앱 안에서 연 화면은 나중에 다시 열리지 않을 수 있습니다. 결제 후 PDF로 저장해 두시길 권합니다.</p>
       <div class="pay-actions">
       <label class="pay-agree"><input type="checkbox" class="pay-agree-box" id="productPayAgree"> <span>위 상품 내용·가격·환불 규정을 확인했으며, 결제에 동의합니다. <strong>(필수)</strong></span></label>
       <button class="btn-submit" id="productPayBtn">${live ? `💳 ${won(pr.final)}원 결제하기` : '테스트로 봉인 해제해보기'}</button>
@@ -532,7 +534,11 @@
     const ty = $('shopNewYearYear'); if (ty) ty.textContent = targetYear();
     const bl = $('shopBundleList'); if (bl) bl.textContent = `${won(BUNDLE_LIST_TOTAL)}원`;
     const bp = document.querySelector('[data-shop-price="bundle"]');
-    if (bp && hasBundle(loadProfile())) { bp.textContent = '다 풀었소'; if (bl) bl.hidden = true; }
+    const owned = bp && hasBundle(loadProfile());
+    if (owned) { bp.textContent = '다 풀었소'; if (bl) bl.hidden = true; }
+    // 업데이트 61 (개선안 1-4): 묶음이 따로 살 때보다 얼마 덜 드는지 — 정가끼리의 실제 차이만 적는다(할인 코드가 걸려도 부풀리지 않는다)
+    const sv = $('shopBundleSave');
+    if (sv) { const save = BUNDLE_LIST_TOTAL - priceFor('bundle').list; sv.textContent = save > 0 ? `${won(save)}원 절약` : ''; sv.hidden = owned || !(save > 0); }
   }
   document.addEventListener('DOMContentLoaded', renderShopShelf);
 

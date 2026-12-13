@@ -44,9 +44,9 @@
       .concat(`<option value="${LATE_ZI}" ${hourSel === LATE_ZI ? 'selected' : ''}>밤 자시 (23:30 ~ 24:00 · 다음 날로 셈)</option>`).join('');
     return `
       <div class="input-row">
-        <input type="number" inputmode="numeric" id="${prefix}Y" placeholder="년 (1990)" value="${D.y || ''}" aria-label="태어난 해">
-        <input type="number" inputmode="numeric" id="${prefix}M" placeholder="월" value="${D.m || ''}" aria-label="태어난 달">
-        <input type="number" inputmode="numeric" id="${prefix}D" placeholder="일" value="${D.d || ''}" aria-label="태어난 날">
+        <span class="unit-field unit-field--year"><input type="number" inputmode="numeric" id="${prefix}Y" placeholder="예: 1990" value="${D.y || ''}" aria-label="태어난 해"><span class="unit-label" aria-hidden="true">년</span></span>
+        <span class="unit-field"><input type="number" inputmode="numeric" id="${prefix}M" placeholder="1~12" value="${D.m || ''}" aria-label="태어난 달"><span class="unit-label" aria-hidden="true">월</span></span>
+        <span class="unit-field"><input type="number" inputmode="numeric" id="${prefix}D" placeholder="1~31" value="${D.d || ''}" aria-label="태어난 날"><span class="unit-label" aria-hidden="true">일</span></span>
       </div>
       <div class="input-row">
         <select id="${prefix}C" data-cal="${prefix}LWrap" aria-label="양력·음력">

@@ -98,7 +98,11 @@ test('벽사견에게 묻기: 8개 질문 모두 여러 사주에서 깨진 값 
 test('결과 화면에 공유 카드 저장 버튼이 있고, 공유 링크에는 꿈·직업이 실리지 않는다', async () => {
   const { ctx, page } = await openPage(browser);
   await fillAndSubmit(page, { dream: '비밀스러운꿈', job: '비밀직업' });
-  await page.click('#viewResult .share-fold-summary');   // '저장 · 공유'를 펼쳐야 버튼이 보인다 (2026-10-18)
+  // 업데이트 61: 맨 위 '저장 · 공유' 큰 상자 → 오른쪽 위 글 링크. 누르면 단추 다섯이 있는 자리(결제 구역 위)로 간다
+  assert.equal(await page.locator('#viewResult .share-fold').count(), 0, '맨 위 큰 상자는 없다');
+  await page.click('#viewResult .result-share-link'); await page.waitForTimeout(150);
+  const shareAt = await page.evaluate(() => { const r = document.getElementById('shareCard').getBoundingClientRect(), pw = document.getElementById('paywallContainer').getBoundingClientRect(); return { top: r.top, vh: innerHeight, beforePaywall: r.bottom <= pw.top + 1, n: document.querySelectorAll('#shareCard .btn-action').length }; });
+  assert.ok(shareAt.top >= -2 && shareAt.top < shareAt.vh * 0.5, '저장·공유 자리로 화면이 간다: ' + JSON.stringify(shareAt)); assert.ok(shareAt.beforePaywall, '결제 구역 바로 위'); assert.equal(shareAt.n, 5, '단추 다섯 그대로');
   assert.ok(await page.isVisible('text=공유 카드 저장'));
   const link = await page.evaluate(async () => { let got = null; window.prompt = (_, t) => { got = t; }; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { got = t; return Promise.resolve(); } }, configurable: true }); copyShareUrl(); await new Promise(r => setTimeout(r, 50)); return got; });
   assert.match(link, /y=1990/); assert.doesNotMatch(decodeURIComponent(link), /비밀/);
@@ -146,15 +150,31 @@ test('공유하기: 주소에 개인정보(쿼리·해시) 없이 첫 화면만,
   await ctx.close();
 });
 
-test('하단 메뉴가 모든 화면에 보이고, 지금 화면 칸이 표시된다', async () => {
+test('하단 메뉴는 네 칸(대문·내 사주·궁합·오늘 운세), 지금 화면 칸이 표시되고, 풀이를 읽는 결과 화면에서는 숨는다', async () => {
   const { ctx, page } = await openPage(browser);
   await home(page);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tabBar .tab-item .tab-label')].map(t => t.textContent)), ['대문', '내 사주', '궁합', '오늘 운세']);   // 업데이트 61: 6칸 → 4칸
   for (const [fn, view] of [["goToStep(1)", 'viewLanding'], ["goToStep(2)", 'viewInput'], ["openFeature('compat')", 'viewCompat'], ["openFeature('daily')", 'viewDaily'], ["openFeature('tarot')", 'viewTarot'], ["openFeature('chat')", 'viewChat']]) {
     await page.evaluate(f => eval(f), fn);
     assert.ok(await page.isVisible('#tabBar'), view);
     const active = await page.evaluate(() => [...document.querySelectorAll('#tabBar .tab-item.active')].map(t => t.dataset.views));
     assert.equal(active.length, 1, view); assert.ok(active[0].split(' ').includes(view), view + ' → ' + active[0]);
   }
+  // 하단 메뉴에서 내린 두 화면으로 가는 길: 오늘 운세 ↔ 벽사 패 단추, 묻기는 대문 쪽지
+  await page.evaluate(() => openFeature('daily')); await page.click('#viewDaily .feature-next'); assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('viewTarot')).display), 'flex', '오늘 운세 → 벽사 패');
+  await page.click('#viewTarot .feature-next'); assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('viewDaily')).display), 'flex', '벽사 패 → 오늘 운세');
+  await home(page); assert.ok(await page.isVisible('.slip:has-text("벽사견에게 묻기")'));
+  // 결과 화면: 하단 메뉴가 숨고, 맨 끝 '다른 풀이 보기'로 네 곳과 대문에 갈 수 있다
+  await fillAndSubmit(page, {});
+  assert.ok(await page.isHidden('#tabBar'), '결과 화면에서는 하단 메뉴가 숨는다');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#viewResult .more-reads .btn-action')].map(b => b.textContent.trim())), ['인연 궁합', '오늘의 운세', '벽사 패 뽑기', '벽사견에게 묻기']);
+  for (const [label, view] of [['인연 궁합', 'viewCompat'], ['벽사견에게 묻기', 'viewChat']]) {
+    await page.evaluate(() => goToStep(3)); await page.click(`#viewResult .more-reads .btn-action:has-text("${label}")`);
+    assert.equal(await page.evaluate(v => getComputedStyle(document.getElementById(v)).display, view), 'flex', label); assert.ok(await page.isVisible('#tabBar'), label + ': 하단 메뉴가 돌아온다');
+  }
+  await page.evaluate(() => goToStep(3)); await page.click('#viewResult .more-reads > .btn-nav-back');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('viewLanding')).display), 'flex', '← 대문으로');
+  assert.deepEqual(page._errors, []);
   await ctx.close();
 });
 
@@ -172,6 +192,7 @@ test('결제하면 리포트 전용 화면이 열리고, 무료 풀이 요약이
   assert.ok(await page.isVisible('#unlockedReportContainer .classified-dossier-box'));
   await page.evaluate(() => goToStep(3));
   assert.ok(await page.isVisible('#reportReopen'), '결과 화면에 리포트 다시 보기');
+  await page.evaluate(() => goToStep(1));   // 결과 화면에는 하단 메뉴가 없다(업데이트 61) — 대문에서 '내 사주'
   await page.click('#tabBar [data-views~="viewResult"]');
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('viewReport')).display), 'flex', '내 사주 → 리포트');
   assert.deepEqual(page._errors, []);

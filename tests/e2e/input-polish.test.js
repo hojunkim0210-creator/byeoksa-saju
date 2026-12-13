@@ -224,9 +224,10 @@ test("대문·결과: 주 버튼은 광택·빛 번짐 없는 주사색, 돌아�
   assert.equal(teaser.img, 'none'); assert.equal(teaser.radius, '2px');
   // 결과 화면
   await page.evaluate(() => { calculateSaju(1990, 3, 10, {}); goToStep(3); }); await page.waitForTimeout(300);
-  const back = await cs('#viewResult > .btn-nav-back'), share = await cs('#viewResult .share-fold-summary'), card = await cs('#viewResult .character-card'), title = await page.evaluate(() => getComputedStyle(document.querySelector('#viewResult .section-title')).textShadow);
+  const back = await cs('#viewResult > .btn-nav-back'), share = await cs('#viewResult .result-share-link'), shareBtn = await cs('#shareCard .btn-action'), card = await cs('#viewResult .character-card'), title = await page.evaluate(() => getComputedStyle(document.querySelector('#viewResult .section-title')).textShadow);
   assert.equal(back.bg, 'rgba(0, 0, 0, 0)'); assert.equal(back.bt, '0px'); assert.equal(back.bb, '1px'); assert.equal(back.radius, '0px'); assert.equal(back.text, '← 사주 다시 적기');
-  assert.equal(share.radius, '4px'); assert.equal(card.radius, '4px'); assert.equal(title, 'none', '제목 글씨 번짐');
+  assert.equal(share.bg, 'rgba(0, 0, 0, 0)'); assert.equal(share.bb, '1px'); assert.equal(share.radius, '0px'); assert.equal(share.text, '저장 · 공유');   // 업데이트 61: 큰 상자 → 밑줄 글 링크
+  assert.equal(shareBtn.radius, '4px'); assert.equal(card.radius, '4px'); assert.equal(title, 'none', '제목 글씨 번짐');
   const hit = await page.evaluate(() => { const b = document.querySelector('#viewResult > .btn-nav-back'); const r = b.getBoundingClientRect(); const a = getComputedStyle(b, '::before'); return r.height - 2 * parseFloat(a.top); });
   assert.ok(hit >= 44, '돌아가기 누름 자리 ' + hit);
   // 업데이트 59 (대표님 "네, 맞춰 줘"): 구매 바 버튼·결제 버튼도 평평한 주사색 — 모양만, 글은 그대로
