@@ -113,9 +113,9 @@ test('하오체 + 그대, 명리 용어는 쉬운 말 뒤 괄호 안에만, 숫�
   }
 });
 
-test('대문에 작은 글 링크 \'2027 띠별 운세\', robots.txt·sitemap.xml에 새 페이지', () => {
+test('대문에 \'2027 띠별 운세\' 쪽지(업데이트 60: 작은 글 링크 → 다섯째 쪽지), robots.txt·sitemap.xml에 새 페이지', () => {
   const html = read(path.join(ROOT, 'site/index.html'));
-  assert.match(html, /<a class="home-2027-link" href="2027\/"><span>2027 띠별 운세<\/span><\/a>/);
+  assert.match(html, /<a class="slip slip-wide home-2027-link" href="2027\/">\s*<span class="slip-title">2027 띠별 운세<\/span>/);
   const robots = read(path.join(ROOT, 'site/robots.txt'));
   assert.match(robots, /^Sitemap: https:\/\/byeoksa\.com\/sitemap\.xml$/m);
   assert.ok(!/^Disallow: \/$/m.test(robots), '사이트 전체를 막으면 안 된다');

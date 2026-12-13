@@ -53,7 +53,7 @@ test('칸 안 안내 글씨가 읽을 만큼 진하다(대비 4.5:1 이상) — 
     return { ratio: (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05), color: ph.color, ink: getComputedStyle(document.documentElement).getPropertyValue('--ink-soft').trim() };
   });
   assert.ok(r.ratio >= 4.5, `안내 글씨 대비 ${r.ratio.toFixed(2)}:1`);
-  assert.equal(r.color, 'rgb(91, 78, 66)', '색은 --ink-soft(#5B4E42)');
+  assert.equal(r.color, 'rgb(102, 96, 88)', '색은 맑은 한지 위의 먹-연(--text-ink-muted #666058, 업데이트 60 — 전: --ink-soft #5B4E42)');
   await ctx.close();
 });
 
@@ -250,9 +250,54 @@ test('결제창: 카드·카카오페이 버튼과 구매 바 버튼의 글씨�
   });
   for (const k of ['pay', 'kakao', 'buy', 'bundle']) { assert.ok(r[k].contrast >= 4.5, `${k} 글씨 대비 ${r[k].contrast.toFixed(2)} (${r[k].color} / ${r[k].bg})`); assert.equal(r[k].img, 'none', k + ' 광택'); }
   assert.ok(r.kakao.shown, '카카오페이 버튼이 보여야 한다(스위치 켜짐)');
-  assert.equal(r.kakao.bg, 'rgb(230, 214, 179)', '카카오페이 버튼은 한지 바탕'); assert.equal(r.kakao.color, 'rgb(134, 31, 23)'); assert.match(r.kakao.border, /^1(\.5)?px rgb\(168, 42, 32\)$/);   // 1.5px 테두리(배율 1 화면에서는 1px로 계산됨)
+  assert.equal(r.kakao.bg, 'rgb(246, 240, 230)', '카카오페이 버튼은 한지 바탕(업데이트 60: 결제창은 맑은 한지 #F6F0E6)'); assert.equal(r.kakao.color, 'rgb(134, 31, 23)'); assert.match(r.kakao.border, /^1(\.5)?px rgb\(168, 42, 32\)$/);   // 1.5px 테두리(배율 1 화면에서는 1px로 계산됨)
   assert.match(r.kakao.text, /^카카오페이로 [\d,]+원 결제하기$/); assert.match(r.pay.text, /원 결제하고 봉인 풀기$/);
   assert.ok(r.agree, '결제 동의 칸'); assert.equal(r.onclick, "startPayment() / startPayment('kakaopay')", '결제 버튼이 부르는 것은 그대로');
+  assert.deepEqual(page._errors, []);
+  await ctx.close();
+});
+
+// ── 업데이트 60 (2026-12-11 대표님이 붙여 주신 개선안 0번 '색감 마감 — 현재 테마 유지, 3곳만 정돈')
+test('색감 마감: 밤 바탕 위 본문 글씨는 밝게, 입력 카드·결제창은 맑은 한지(그을음·결 없이)·가는 먹선 — 결과 카드와 상표 색은 그대로', async () => {
+  const { ctx, page } = await openPage(browser, { width: 375, height: 667 });
+  await toInput(page);
+  const css = (sel, prop, pseudo) => page.evaluate(([sel, prop, pseudo]) => { const el = document.querySelector(sel); return el ? getComputedStyle(el, pseudo || null)[prop] : null; }, [sel, prop, pseudo]);
+  // 입력 카드: 맑은 한지 + 가는 먹선, 글씨는 먹색
+  assert.equal(await css('#viewInput .card', 'backgroundColor'), 'rgb(246, 240, 230)');
+  assert.equal(await css('#viewInput .card', 'backgroundImage'), 'none');
+  assert.equal(await css('#viewInput .card', 'borderTopColor'), 'rgba(35, 33, 30, 0.14)');
+  assert.equal(await css('#year', 'color'), 'rgb(35, 33, 30)');
+  assert.equal(await css('#viewInput .form-label', 'color'), 'rgb(102, 96, 88)');
+  assert.equal(await css('#viewInput .btn-submit', 'backgroundColor'), 'rgb(168, 42, 32)', '주사색(상표 색)은 그대로');
+  // 결과 화면: 밤 바탕 위 본문은 밝게, 그을린 한지 카드는 그대로
+  await page.evaluate(() => { calculateSaju(1990, 3, 10, {}); goToStep(3); PAYMENT.mode = 'portone'; renderPaymentMode(); }); await page.waitForTimeout(300);
+  assert.equal(await css('#animalDesc', 'color'), 'rgb(226, 220, 210)', '첫 카드 본문');
+  assert.equal(await css('.paywall-empathy-box', 'color'), 'rgb(226, 220, 210)', '결제 안내 글');
+  assert.equal(await css('#daeunCard', 'backgroundColor'), 'rgb(230, 214, 179)', '결과의 한지 카드는 손대지 않음');
+  assert.match(await css('#daeunCard', 'backgroundImage'), /url\(/, '결과 카드의 한지 결은 그대로');
+  assert.equal(await css('#tabBar .tab-item.active .tab-seal', 'color'), 'rgb(227, 179, 65)', '괴황(상표 색)은 그대로');
+  // 결제창: 맑은 한지, 그을린 귀퉁이·결 없음, 안쪽 상자는 한 톤 짙은 한지
+  await page.evaluate(() => openPaymentModal()); await page.waitForTimeout(300);
+  assert.equal(await css('#paymentModal .modal-box', 'backgroundColor'), 'rgb(246, 240, 230)');
+  assert.equal(await css('#paymentModal .modal-box', 'backgroundImage'), 'none');
+  assert.equal(await css('#paymentModal .modal-box', 'display', '::before'), 'none', '그을린 귀퉁이');
+  assert.equal(await css('#paymentModal .product-info', 'backgroundColor'), 'rgb(237, 229, 215)');
+  assert.equal(await css('#paymentModal .pay-agree', 'backgroundColor'), 'rgb(237, 229, 215)');
+  assert.equal(await css('#paymentModal .pay-actions', 'backgroundImage'), 'none');
+  // 결제창의 작은 글씨·붉은 글씨가 제 바탕 위에서 또렷한지(전: '환불 안내 보기'·'(필수)'가 4.45)
+  const low = await page.evaluate(() => {
+    const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+    const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const over = (t, u) => ({ r: t.r * t.a + u.r * (1 - t.a), g: t.g * t.a + u.g * (1 - t.a), b: t.b * t.a + u.b * (1 - t.a), a: 1 });
+    const bgOf = el => { const st = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c.a > 0) st.push(c); if (c.a === 1) break; } let base = { r: 246, g: 240, b: 230, a: 1 }; for (let i = st.length - 1; i >= 0; i--) base = over(st[i], base); return base; };
+    const out = [];
+    for (const sel of ['#paymentModal .payment-notice', '#paymentModal .payment-notice a', '#paymentModal .pay-agree span', '#paymentModal .pay-agree strong', '#paymentModal .product-info dt', '#paymentModal .product-info dd', '#paymentModal .btn-close']) {
+      const el = document.querySelector(sel); const fg = parse(getComputedStyle(el).color), bg = bgOf(el); const L1 = lum(over(fg, bg)), L2 = lum(bg);
+      const cr = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); if (cr < 4.5) out.push(sel + ' ' + cr.toFixed(2));
+    }
+    return out;
+  });
+  assert.deepEqual(low, [], '결제창에서 대비 4.5 미만인 글씨');
   assert.deepEqual(page._errors, []);
   await ctx.close();
 });

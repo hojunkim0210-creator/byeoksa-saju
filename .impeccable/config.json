@@ -218,6 +218,249 @@
         ],
         "createdAt": "2026-12-02T05:38:58.912Z",
         "reason": "릴스 굽기용 페이지(사이트 아님) — 금빛 글자 번쩍임은 기존 릴스 틀과 같은 연출"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유1/proj/index.html"
+        ],
+        "createdAt": "2026-12-06T09:58:06.291Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유2/proj/index.html"
+        ],
+        "createdAt": "2026-12-06T09:58:06.306Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유3/proj/index.html"
+        ],
+        "createdAt": "2026-12-06T09:58:06.320Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유4/proj/index.html"
+        ],
+        "createdAt": "2026-12-06T09:58:06.333Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유5/proj/index.html"
+        ],
+        "createdAt": "2026-12-06T09:58:06.346Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TAP-END/proj/index.html"
+        ],
+        "createdAt": "2026-12-06T10:34:11.587Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/M1/proj/index.html"
+        ],
+        "createdAt": "2026-12-11T12:13:32.531Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/M2/proj/index.html"
+        ],
+        "createdAt": "2026-12-11T12:13:32.598Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/M3/proj/index.html"
+        ],
+        "createdAt": "2026-12-11T12:13:32.643Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/M4/proj/index.html"
+        ],
+        "createdAt": "2026-12-11T12:13:32.680Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/M5/proj/index.html"
+        ],
+        "createdAt": "2026-12-11T12:17:59.997Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/M6/proj/index.html"
+        ],
+        "createdAt": "2026-12-11T12:18:00.061Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유6/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T13:43:46.962Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유7/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:09:19.698Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유8/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:09:19.712Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유9/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:09:19.726Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/YT-유10/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:09:19.739Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-A1/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:11:01.934Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-B1/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:11:01.950Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-A2/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:11:01.965Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-B2/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.756Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-A3/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.776Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-B3/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.792Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-A4/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.809Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-B4/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.828Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-A5/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.844Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "marketing/영상/hf-2027/TT-B5/proj/index.html"
+        ],
+        "createdAt": "2026-12-12T14:12:49.861Z",
+        "reason": "릴스 굽기용 페이지(사이트 화면 아님)"
       }
     ]
   }

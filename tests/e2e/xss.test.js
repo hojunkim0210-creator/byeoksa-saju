@@ -31,7 +31,7 @@ test('결과 링크 주소의 job·major·hobby·dream 값은 받지 않는다 �
   await page.evaluate(() => { unlockContent(); window.dispatchEvent(new Event('beforeprint')); }); await page.waitForTimeout(400);
   assert.deepEqual(await injected(page), { ran: 0, nodes: 0 });
   assert.deepEqual(await page.evaluate(() => ['userJob', 'userMajor', 'userHobby', 'userDream'].map(id => document.getElementById(id).value)), ['', '', '', ''], '주소의 네 값은 입력 칸에 넣지 않는다');
-  assert.match(await page.textContent('#fitContent'), /이루고픈 천명|현재의 신분/, '적지 않았을 때의 기본 말로 풀이한다');
+  assert.match(await page.textContent('#fitContent'), /마음속에 품어 둔 뜻|현재의 신분/, '적지 않았을 때의 기본 말로 풀이한다');
   assert.deepEqual(page._errors, []); assert.deepEqual(consoleErrors(page), []);
   await ctx.close();
 });

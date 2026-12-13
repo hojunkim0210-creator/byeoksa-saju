@@ -83,7 +83,7 @@ test("생일 600개: 귀인 띠가 한 띠로 몰리지 않고(전: 소띠 26%),
       noble[CUR.noble] = (noble[CUR.noble] || 0) + 1;
       const t = document.getElementById('sniffCareerText').textContent.replace(/\s+/g, ' ').trim();
       const k = t.replace(/\d{4}/g, '#').slice(0, 60); career[k] = (career[k] || 0) + 1;
-      if (!t || /undefined|NaN|\[이루고픈 천명\]/.test(t) || !/이직·독립|가장 좋은 때/.test(t)) bad++;
+      if (!t || /undefined|NaN|이루고픈 천명|\[마음속에 품어 둔 뜻\]/.test(t) || !/이직·독립|가장 좋은 때/.test(t)) bad++;
     }
     return { noble, career, bad };
   });

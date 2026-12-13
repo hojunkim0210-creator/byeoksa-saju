@@ -20,13 +20,13 @@
   <link rel="canonical" href="https://byeoksa.com/">
   <meta name="theme-color" content="#1A1C2E">
   <!-- CSS·JS·manifest 주소의 ?v=숫자 = 업데이트 번호. 사이트를 올릴 때마다 바꾼다 (전에 왔던 손님의 브라우저가 옛 파일을 재사용하지 않게, legal.html도 같이) -->
-  <link rel="manifest" href="manifest.json?v=59">
+  <link rel="manifest" href="manifest.json?v=60">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Song+Myung&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=59">
+    <link rel="stylesheet" href="css/style.css?v=60">
 </head>
 <body>
 
@@ -241,11 +241,15 @@
           <span class="slip-desc">연애·돈·일, 궁금한 걸 골라 물으시오</span>
           <span class="slip-seal" aria-hidden="true">問</span>
         </button>
+        <!-- 업데이트 49 (2026-11-20): 검색으로 오는 손님용 무료 띠별 페이지(site/2027/)로 가는 링크.
+             업데이트 60 (개선안 1-3): 쪽지 넷 아래 혼자 떠 있던 작은 글 링크 → 같은 쪽지 묶음의 가로로 긴 다섯째 쪽지 -->
+        <a class="slip slip-wide home-2027-link" href="2027/">
+          <span class="slip-title">2027 띠별 운세</span>
+          <span class="slip-desc">정미년, 띠마다 좋은 달과 조심할 달을 적어 두었소</span>
+          <span class="slip-seal" aria-hidden="true">年</span>
+        </a>
       </div>
     </section>
-
-    <!-- 업데이트 49 (2026-11-20): 검색으로 오는 손님용 무료 띠별 페이지(site/2027/)로 가는 작은 글 링크 -->
-    <a class="home-2027-link" href="2027/"><span>2027 띠별 운세</span></a>
 
     <!-- 먼저 다녀간 손님의 한 줄 (2026-11-01 후기 1단계): shop.js REVIEWS에 대표님이 확인한 실제 구매자 후기만 넣는다. 비어 있으면 통째로 숨김 -->
     <section class="review-strip" id="reviewsHome" hidden aria-labelledby="reviewsHeading">
@@ -326,10 +330,12 @@
     <div class="card">
     <div class="form-group">
       <label class="form-label" for="year">태어난 날 (생년월일)</label>
+      <!-- 업데이트 60 (개선안 2-1): 숫자를 적으면 칸 안의 '년 (1990)' 안내가 사라져 어느 칸인지 헷갈리던 것 → 단위 글자(년·월·일)를 칸 오른쪽에 늘 보이게.
+           네 자리 해를 적으면 달 칸으로, 달을 적으면 날 칸으로 저절로 넘어간다 (app.js wireBirthAutoAdvance) -->
       <div class="input-row">
-        <input type="number" inputmode="numeric" id="year" aria-label="태어난 해" placeholder="년 (1990)" min="1920" max="2030">
-        <input type="number" inputmode="numeric" id="month" aria-label="태어난 달" placeholder="월 (1~12)" min="1" max="12">
-        <input type="number" inputmode="numeric" id="day" aria-label="태어난 날" placeholder="일 (1~31)" min="1" max="31">
+        <span class="unit-field unit-field--year"><input type="number" inputmode="numeric" id="year" aria-label="태어난 해" placeholder="예: 1990" min="1920" max="2030"><span class="unit-label" aria-hidden="true">년</span></span>
+        <span class="unit-field"><input type="number" inputmode="numeric" id="month" aria-label="태어난 달" placeholder="1~12" min="1" max="12"><span class="unit-label" aria-hidden="true">월</span></span>
+        <span class="unit-field"><input type="number" inputmode="numeric" id="day" aria-label="태어난 날" placeholder="1~31" min="1" max="31"><span class="unit-label" aria-hidden="true">일</span></span>
       </div>
     </div>
 
@@ -482,6 +488,7 @@
       <p class="section-sub">나무·불·흙·쇠·물 다섯 기운이 그대 사주에 몇 개씩 있는지 센 것이오. 없는 기운이 그대 약점이자 채워야 할 곳이오.</p>
       <div class="stacked-bar" id="stackedBar"></div>
       <div class="oheng-list" id="ohengList"></div>
+      <p class="oheng-note" id="ohengNote" hidden></p>   <!-- 업데이트 60: 표에는 글자가 있는데 '가장 모자란 기운'이라 하는 까닭 한 줄 (app.js renderOhengNote — 표만 봐도 알 때는 숨김) -->
       <div class="oheng-comment" id="ohengComment" data-fold="5">오행 분석 중...</div>
     </div>
 
@@ -876,10 +883,10 @@
 <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
 
-  <script src="js/saju-core.js?v=59"></script>
-  <script src="js/phrases.js?v=59"></script>
-  <script src="js/app.js?v=59"></script>
-  <script src="js/extras.js?v=59"></script>
-  <script src="js/shop.js?v=59"></script>
+  <script src="js/saju-core.js?v=60"></script>
+  <script src="js/phrases.js?v=60"></script>
+  <script src="js/app.js?v=60"></script>
+  <script src="js/extras.js?v=60"></script>
+  <script src="js/shop.js?v=60"></script>
 </body>
 </html>

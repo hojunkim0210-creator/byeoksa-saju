@@ -2267,6 +2267,73 @@ body.buy-bar-on .toast-msg { bottom: calc(84px + 68px + env(safe-area-inset-bott
 /* 가격표 상자의 큰 둥근 모서리도 같이 */
 .plan-card { border-radius: 4px; }
 
+/* ── 업데이트 60 (2026-12-11): 색감 마감 — 대표님이 붙여 주신 개선안 0번 '공통 색감 · 토큰 미세 보정(현재 테마 유지, 3곳만 정돈)'.
+   ① 밤 바탕 위 본문 글씨를 한 단계 밝게  ② 입력 카드·결제창의 한지를 한 톤 맑게(그을음·결 없이)  ③ 그 위의 선은 1px 가는 먹선.
+   토큰 이름은 개선안에 적힌 그대로 둔다. 밤 바탕·제목 글씨·먹색·주사·괴황은 개선안 값과 거의 같아(또는 상표 색이라) 지금 값을 그대로 쓴다.
+   결과·리포트의 그을린 한지 카드, 대문의 쪽지·진열 카드는 손대지 않았다. ── */
+:root {
+  --text-night-body: #E2DCD2;                 /* 밤 바탕 위 본문 (전: 달빛-연 #C9C2B4) */
+  --bg-hanji: #F6F0E6;                        /* 맑은 한지 — 입력 카드 · 결제창 (전: 낡은 한지 #E6D6B3) */
+  --bg-hanji-sub: #EDE5D7;                    /* 그 안의 보조 상자 */
+  --text-ink: #23211E;
+  --text-ink-muted: #666058;
+  --border-ink: rgba(35, 33, 30, 0.14);       /* 1px 가는 먹선 */
+}
+/* ① 밤 바탕 위 본문 글씨 */
+.animal-sub, .paywall-empathy-box, .plan-lead, .feature-lead, .report-reopen-desc, .lore-sub, .intro-desc, .birth-note, .hour-unknown-note, .zodiac-intro, .zodiac-ipchun { color: var(--text-night-body); }
+/* ② 맑은 한지: 이 두 곳 안에서는 종이·먹·선 변수를 맑은 값으로 바꿔, 안에 든 칸·글·단추가 저절로 따라온다 */
+#viewInput .card, .modal-box {
+  --paper: var(--bg-hanji); --paper-deep: var(--bg-hanji-sub); --paper-line: var(--border-ink);
+  --ink: var(--text-ink); --ink-soft: var(--text-ink-muted);
+}
+.modal-box { background-image: none; }
+.modal-box::before { display: none; }                     /* 그을린 귀퉁이 */
+.modal-box .pay-actions { background-image: none; }
+/* ③ 안쪽 보조 상자는 한 톤 짙은 한지 + 가는 먹선 */
+.modal-box .product-info, .modal-box .pay-agree { background: var(--bg-hanji-sub); border-color: var(--border-ink); }
+.modal-box .pay-agree:has(.pay-agree-box:checked) { background: var(--bg-hanji-sub); border-color: var(--cinnabar); }
+.modal-box .btn-close { border-color: rgba(35, 33, 30, 0.3); }   /* 단추 테두리는 먹선(0.14)보다 또렷하게 */
+
+/* ── 업데이트 60 (이어서, 2026-12-11): 개선안 1묶음 — 짜임은 그대로 두고 결함·마감만. 대표님 "네, 시작해 줘" (계획: marketing/개선안_1211_계획.md) ── */
+/* 0-3 결과 화면 구매 바: 어두운 결과 화면에 밝은 종이 띠가 떠 보이던 것 → 하단 메뉴와 같은 밤색 띠 + 위에 가는 괴황 선 + 주사 버튼.
+   개선안의 반투명 + 흐림 효과(backdrop-filter)는 넣지 않는다 — 조금만 비쳐도 뒤의 풀이 글자가 가격 글씨에 겹쳐 지저분했고(97%로 해 봄),
+   흐림은 스크롤마다 다시 그린다(업데이트 51에서 같은 이유로 뺐다). 그래서 하단 메뉴처럼 불투명 */
+.buy-bar { background-color: var(--night); background-image: none; border-top: 1px solid rgba(227, 179, 65, 0.32); box-shadow: 0 -10px 20px -12px rgba(0, 0, 0, 0.7); }
+.buy-bar-name { color: var(--moon-soft); }
+.buy-bar-price { color: var(--moon); }
+/* 2-3 '직업·꿈까지…' 줄: 제목·'(선택)'·'+' 셋을 양 끝으로 벌려 '(선택)'이 가운데 떠 있던 것 → '(선택)'은 제목 글에 이어 붙이고 '+'만 오른쪽 끝.
+   (칸 셋을 나란히 놓는 대신 글 한 줄로 흘린다 — 글이 두 줄로 접혀도 '(선택)'이 제목 끝을 따라간다) */
+#viewInput .more-fields > summary { display: block; padding-right: 18px; }   /* '+' 자리만큼만 — 더 넓히면 320 폭에서 '(선택)'이 둘째 줄로 떨어진다 */
+#viewInput .more-fields > summary::after { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
+/* 2-4 입력 화면 사진: 높이 661~700 폰(375×667 등)에서 귀 끝이 화면 위에 걸려 잘리던 것 → 띠를 20px 키우고(124 → 144) 사진을 조금 내려 귀 끝 위로 틈을 둔다.
+   660 이하는 '무료 풀이 보기'가 첫 화면 안에 들어가야 해서 눈매만 살리는 지금 높이 그대로. 폭 360 미만은 글이 여러 줄로 접혀 자리가 없어 그대로(320×661 음력에서 버튼이 윗줄을 21px 덮었다).
+   알려 둔 가장자리: 웹 글꼴을 못 받은 폰 + '음력' + 높이 661~680에서는 붙은 버튼이 윗줄('내 등 뒤의…')을 10~19px 덮는다(버튼은 보이고 눌린다; 글꼴을 받으면 여유 11~54px) */
+@media (min-height: 661px) and (max-height: 700px) and (min-width: 360px) and (max-width: 496px) {
+  #viewInput .gaze-avatar-box { height: 144px; }
+  #viewInput .gaze-avatar-img { object-position: center 24%; }
+}
+/* 4-2 결제창: 동의 칸을 체크하기 전에 결제 버튼을 흐리게(투명도 0.55, 글씨 대비 2.6) 죽여 두던 것을 걷는다.
+   체크 없이 누르면 동의 칸이 흔들리며 붉은 테두리가 뜨는 것(.pay-agree.is-missing)은 전부터 있다 */
+.modal-box:has(.pay-agree-box:not(:checked)) .pay-agree ~ .btn-submit { opacity: 1; }
+/* 2-1 생년월일 칸: 단위 글자(년·월·일)를 칸 오른쪽 끝에 늘 보이게 — 숫자를 적어도 어느 칸인지 남는다. 해 칸은 네 자리라 조금 넓게 */
+#viewInput .unit-field { position: relative; display: block; flex: 1 1 0; min-width: 0; }
+#viewInput .unit-field--year { flex-grow: 1.3; }
+#viewInput .card .unit-field > input[type="number"] { width: 100%; padding-left: 2px; padding-right: 22px; }
+#viewInput .card .unit-field > input[type="number"]::placeholder { font-size: 14px; letter-spacing: -0.02em; }
+#viewInput .unit-label { position: absolute; right: 2px; top: 0; bottom: 1px; display: flex; align-items: center; font-family: var(--font-display); font-size: 15px; line-height: 1; color: var(--ink-soft); pointer-events: none; }   /* 칸 높이 가운데 — 키 작은 폰에서 칸 여백이 줄어도 숫자와 같은 줄 */
+/* 3-4 다섯 기운: 표와 풀이를 잇는 한 줄 (app.js renderOhengNote) */
+.oheng-note { font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+.oheng-note strong { font-weight: 700; color: var(--ink); }
+/* 3-3 긴 문단 숨 고르기: 글자는 그대로, 단락 틈만 (app.js breathe) */
+.para-gap { display: block; height: 0.7em; }
+@media print { .para-gap { height: 0.35em; } }
+/* 1-3 대문 '2027 띠별 운세': 쪽지 넷 아래 혼자 떠 있던 작은 글 링크 → 같은 쪽지 묶음의 가로로 긴 다섯째 쪽지 (같은 종이·같은 주사 테·같은 도장) */
+.slip-grid > .slip-wide { grid-column: 1 / -1; display: flex; min-height: 0; margin: 2px 0 0; padding: 22px 68px 22px 22px; gap: 4px; font-size: inherit; text-align: left; text-decoration: none; color: var(--ink); transform: rotate(-0.4deg); }
+.slip-grid > .slip-wide:active { transform: rotate(0deg) scale(0.99); opacity: 1; }
+.slip-wide.home-2027-link span { border-bottom: 0; }
+.slip-wide .slip-desc { padding-bottom: 0; text-wrap: balance; }   /* 좁은 폰에서 끝 낱말 하나만 둘째 줄로 떨어지던 것 */
+.slip-wide .slip-seal { top: 50%; bottom: auto; right: 22px; margin-top: -17px; }
+
 /* ── 2027 띠별 운세 페이지 (업데이트 49, site/2027/ — tools/zodiac2027/build.js가 만든다) ──
    색·글꼴은 위 :root 그대로. 읽는 면은 한지 카드, 버튼은 주사 현판(.btn-main). */
 .zodiac-page { gap: 18px; padding-top: 14px; }

@@ -235,7 +235,7 @@ const {
       return { y, s: (rel.yukhap ? 3 : 0) + (rel.samhap ? 2 : 0) - (rel.chung ? 2 : 0) + (star ? 2 : 0) + (fill ? 1 : 0) };
     }).reduce((a, b) => (b.s > a.s ? b : a)).y;
     const meetWhen = `${meetYear}년 하반기~${meetYear + 1}년 상반기`;
-    const dream = u.dream || '이루고픈 천명';
+    const dream = u.dream || DREAM_BLANK;
     const fit = calculateDreamFit(pillars.dStem, pillars.dBranch, oheng, dream);
     // 해시 뒷자리가 같은 꼬리글자에 끌려 겹치지 않도록 한 번 더 섞는다 (murmur3 마무리)
     const mix = h => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16; return h >>> 0; };
@@ -813,6 +813,23 @@ let currentSajuData = null;
     if (hour !== undefined && hour !== null) set('hourSelect', String(late ? LATE_ZI : hour));
   }
 
+  /** 업데이트 60 (개선안 2-1): 생년월일을 적는 대로 다음 칸으로 — 해 네 자리 → 달 칸, 달 → 날 칸.
+   *  - 손님이 직접 친 글자에만 반응한다(프로그램이 채운 값·붙여넣기 아닌 자동 채움은 그대로 둔다).
+   *  - 다음 칸이 비어 있을 때만 넘긴다(이미 적힌 값 뒤에 숫자가 이어 붙지 않게).
+   *  - 달은 헷갈릴 일이 없는 때만: 2~9 한 글자, 또는 01~09. '1'·'10'·'11'·'12'는 넘기지 않는다 —
+   *    1월생이 날짜까지 이어 치면 '11월 5일'처럼 틀린 날로 조용히 넘어갈 수 있어서(그때는 전처럼 '달을 확인' 안내가 뜬다).
+   *  - 빈 칸에서 지우기를 누르면 앞 칸으로 돌아간다. 날 칸 다음(시간 고르기)은 넘기지 않는다. */
+  function wireBirthAutoAdvance() {
+    const y = document.getElementById('year'), m = document.getElementById('month'), d = document.getElementById('day');
+    if (!y || !m || !d) return;
+    const typed = e => typeof e.inputType === 'string' && e.inputType.indexOf('insert') === 0;
+    const go = el => { try { el.focus(); } catch (err) {} };
+    y.addEventListener('input', e => { if (typed(e) && /^\d{4}$/.test(y.value) && !m.value) go(m); });
+    m.addEventListener('input', e => { if (typed(e) && /^(?:[2-9]|0[1-9])$/.test(m.value) && !d.value) go(d); });
+    const back = (el, prev) => el.addEventListener('keydown', e => { if (e.key === 'Backspace' && !el.value && !(el.validity && el.validity.badInput)) { e.preventDefault(); go(prev); } });
+    back(m, y); back(d, m);
+  }
+
   // 업데이트 51: 알림을 닫은 뒤 고칠 칸에 바로 커서를 둔다 (알림 문장은 그대로)
   function focusField(id) { const el = document.getElementById(id); if (el && el.focus) { try { el.focus(); } catch (e) {} } }
 
@@ -1041,10 +1058,14 @@ let currentSajuData = null;
     const userJob = cleanUserText(document.getElementById('userJob').value) || '현재의 신분';
     const userMajor = cleanUserText(document.getElementById('userMajor').value) || '갈고닦는 무기';
     const userHobby = cleanUserText(document.getElementById('userHobby').value) || '숨 쉬는 구멍';
-    const userDream = cleanUserText(document.getElementById('userDream').value) || '이루고픈 천명';
+    let rawDream = cleanUserText(document.getElementById('userDream').value);
+    // 결제하고 돌아올 때(resume)는 저장해 둔 값을 칸에 다시 넣는데, 꿈을 비운 손님은 그 값이 빈칸용 말이다(옛 기록은 '이루고픈 천명') —
+    //   그대로 두면 손님이 적은 꿈으로 읽혀 '[마음속에 품어 둔 뜻] — 조화율'이 나온다. 빈칸으로 되돌린다(칸도 비운다).
+    if (DREAM_BLANKS.indexOf(rawDream) !== -1) { rawDream = ''; document.getElementById('userDream').value = ''; }
+    const userDream = rawDream || DREAM_BLANK;   // 업데이트 60: 빈칸일 때 문장에 들어가는 말 — '이루고픈 천명'(임시 글자가 그대로 읽혔다) → '마음속에 품어 둔 뜻'
     // 업데이트 53 (2026-11-24 대표님 "네, 숨겨 줘"): 꿈을 적지 않은 손님에게는 조화율 카드와 '한눈에'의 '그대 꿈' 줄을 보이지 않는다.
     //   전에는 빈칸이어도 "그대가 적은 꿈이…"·'[이루고픈 천명] — 조화율 83%'가 나왔다(업데이트 48로 선택 칸을 접은 뒤로 대부분 빈칸). 글은 그대로, 꿈을 적으면 예전처럼 나온다.
-    _dreamGiven = userDream !== '이루고픈 천명';
+    _dreamGiven = !!rawDream;
 
     // 🌟 만세력 원국: 계산은 전부 SajuCore가 담당 (입춘·절입 '시각' 기준, 서울 역사 표준시 반영)
     const pillars = calculateFourPillars(y, m, d, hourVal >= 0 ? hourVal : null);
@@ -1067,6 +1088,7 @@ let currentSajuData = null;
     renderPillars({ yStem, yBranch, mStem, mBranch, dStem, dBranch, hStem, hBranch, dStemIdx });
     const ohengResult = renderOheng({ yStem, yBranch, mStem, mBranch, dStem, dBranch, hStem, hBranch });
     CUR = buildProfile(pillars, ohengResult, uInfo);   // 오행 개수까지 들어간 완성본
+    renderOhengNote();
     updateDreamFitCard(dStem, dBranch, ohengResult, userJob, userMajor, userHobby, userDream);
     { const fitCard = document.getElementById('dreamFitCard'); if (fitCard) fitCard.hidden = !_dreamGiven; }
     renderDaeun(y, m, d, genderVal, yStemIdx, mStemIdx, mBranchIdx, dStemIdx, pillars);
@@ -1095,6 +1117,8 @@ let currentSajuData = null;
     applyPaidState();
     tidyTitles(document.getElementById('viewResult'));
     unbracketBlankDream(document.getElementById('viewResult'));
+    unbracketBlankDream(document.getElementById('unlockedReportContainer'));   // 업데이트 60: 리포트(유료) 안의 같은 글자도
+    ['#mindItem1 p', '#mindItem2 p', '#animalDesc', '#ghostDesc', '#daeunComment', '#fitContent', '#ghostLore .ghost-lore'].forEach(sel => breathe(document.querySelector(sel)));
   }
 
   // 업데이트 53 (2026-11-24 대표님 "네, 대괄호 빼 줘"): 꿈을 적지 않은 손님에게 무료 결과의 풀이 문장에 임시 글자가 '[이루고픈 천명]'처럼
@@ -1103,10 +1127,10 @@ let currentSajuData = null;
     if (_dreamGiven || !root || !document.createTreeWalker) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
-      if (n.nodeValue.indexOf('[이루고픈 천명]') !== -1) n.nodeValue = n.nodeValue.split('[이루고픈 천명]').join('이루고픈 천명');
+      if (n.nodeValue.indexOf('[' + DREAM_BLANK + ']') !== -1) n.nodeValue = n.nodeValue.split('[' + DREAM_BLANK + ']').join(DREAM_BLANK);
       // '[<strong>이루고픈 천명</strong>]'처럼 대괄호와 글자가 따로 놓인 곳
       const el = n.parentNode;
-      if (n.nodeValue === '이루고픈 천명' && el && el.childNodes.length === 1) {
+      if (n.nodeValue === DREAM_BLANK && el && el.childNodes.length === 1) {
         const a = el.previousSibling, b = el.nextSibling;
         if (a && b && a.nodeType === 3 && b.nodeType === 3 && /\[$/.test(a.nodeValue) && /^\]/.test(b.nodeValue)) { a.nodeValue = a.nodeValue.slice(0, -1); b.nodeValue = b.nodeValue.slice(1); }
       }
@@ -1160,6 +1184,8 @@ let currentSajuData = null;
     else card.insertAdjacentElement('afterbegin', wrap);
   }
   let _dreamGiven = true;   // 손님이 꿈 칸을 채웠는지 (calculateSaju가 정한다, 업데이트 53)
+  const DREAM_BLANK = '마음속에 품어 둔 뜻';   // 꿈 칸을 비운 손님의 문장에 들어가는 말 (업데이트 60 — 전: '이루고픈 천명')
+  const DREAM_BLANKS = [DREAM_BLANK, '이루고픈 천명'];   // 저장된 결제 기록에 남아 있을 수 있는 옛 말까지 — 칸에 이 말이 들어 있으면 빈칸으로 본다
   function updateDreamFitCard(dStem, dBranch, oheng, job, major, hobby, dream) {
     // 예전엔 일주 글자 코드로만 정해져 88~96% 사이에서 거의 같은 값이 나왔다 → 원국·꿈에 따라 계산
     const fit = calculateDreamFit(dStem, dBranch, oheng, dream);
@@ -1351,7 +1377,9 @@ let currentSajuData = null;
       `<p style="margin:8px 0; font-size:15.5px; line-height:2.0;">` +
       `${nightOpen}<br>` +
       `${nightMask}<br><br>` +
-      `그리고 그대가 적어낸 꿈... <strong class="impact-gold" style="font-size:16px;">[${dream}]</strong>.<br>` +
+      (_dreamGiven
+        ? `그리고 그대가 적어낸 꿈... <strong class="impact-gold" style="font-size:16px;">[${dream}]</strong>.<br>`
+        : `그리고 그대가 아직 적지 않은, <strong class="impact-gold" style="font-size:16px;">${dream}</strong>.<br>`) +   // 업데이트 60: 꿈 칸을 비웠는데 '적어낸 꿈'이라 하던 것
       `${nightFear}<br>` +
       `<strong class="impact-red" style="font-size:16px;">${nightSilence}</strong><br>` +
       `<br>🐾 <strong>[그 함정의 뿌리]</strong>: ${trapRoot}<br><br>` +
@@ -1801,6 +1829,62 @@ let currentSajuData = null;
     setKeyLine('daeunCard', `지금은 <strong>${activeItem.ageStart}세부터의 10년 운(${activeItem.stemObj.char}${activeItem.branchObj.char})</strong> 한복판, 만 ${currentAge}세${nextItem ? ` · <strong>${nextItem.ageStart}세</strong>에 다음 10년 운(${nextItem.stemObj.char}${nextItem.branchObj.char})으로 바뀌오` : ''}.`, '.daeun-header');   // 제목이 .daeun-header 안에 있어 그 뒤에 (업데이트 39, 검수 11번 — 전엔 카드 맨 위에 붙었다)
   }
 
+  /** 다섯 기운 표 아래 한 줄 (업데이트 60, 개선안 3-4): 표에는 글자가 있는데 풀이는 그 기운이 '가장 모자란다'고 해서 어긋나 보이던 것 —
+   *  실제로 고른 법(getPersona: 가장 적은 기운 가운데 태어난 날의 기운에게 요긴한 순서)을 그대로 적는다. 지어낸 이유는 쓰지 않는다.
+   *  없는 기운이 딱 하나면 표만 봐도 알므로 말하지 않는다. */
+  function renderOhengNote() {
+    const el = document.getElementById('ohengNote'); if (!el) return;
+    el.hidden = true; el.textContent = '';
+    const c = CUR; if (!c || !c.counts || !c.weakKey) return;
+    const n = k => c.counts[k] || 0, min = Math.min(...EL_KEYS.map(n)), lows = EL_KEYS.filter(k => n(k) === min);
+    if (!lows.includes(c.weakKey) || (min === 0 && lows.length === 1)) return;
+    const name = k => EL_NAME[k], weak = name(c.weakKey), list = lows.map(name).join('·'), many = ['', '', '둘', '셋', '넷', '다섯'][lows.length];
+    const pick = `그 가운데 ${name(c.stemEl)} 기운 사람인 그대에게 가장 요긴한 <strong>${weak}</strong>${josa(weak, '을')} 가장 모자란 기운으로 보았소.`;
+    el.innerHTML = min === 0 ? `없는 기운이 <strong>${list}</strong> ${many}인데, ${pick}`
+      : lows.length === 1 ? `<strong>${weak}</strong>${josa(weak, '이')} 한 글자뿐이라 다섯 기운 가운데 가장 적소. 그래서 그대에게 가장 모자란 기운으로 보았소.`
+      : `<strong>${list}</strong>${josa(name(lows[lows.length - 1]), '이')} 한 글자씩으로 가장 적은데, ${pick}`;
+    el.hidden = false;
+  }
+
+  /** 긴 문단 숨 고르기 (업데이트 60, 개선안 3-3): 여덟아홉 줄씩 뭉쳐 보이던 풀이에 단락 틈을 준다.
+   *  글자는 한 자도 바꾸지 않고 틈(span.para-gap)만 끼운다 — ① 줄만 바꾸고 붙어 있던 긴 줄과 긴 줄 사이 ② 한 덩어리가 길면 문장이 끝난 자리 가운데 길이가 고르게 나뉘는 곳.
+   *  굵은 글씨·따옴표 속말 안에서는 끊지 않는다. 풀이를 새로 그릴 때마다 다시 건다(전에 끼운 틈은 innerHTML과 함께 사라진다). */
+  function breathe(root) {
+    if (!root || root.querySelector('.para-gap')) return 0;
+    const runs = [[]]; let made = 0;
+    Array.prototype.forEach.call(root.childNodes, node => { if (node.nodeType === 1 && node.tagName === 'BR') runs.push([node]); else runs[runs.length - 1].push(node); });
+    const textLen = run => run.reduce((a, node) => a + (node.nodeType === 1 && node.tagName === 'BR' ? 0 : (node.textContent || '').length), 0);
+    const gap = () => { const g = document.createElement('span'); g.className = 'para-gap'; g.setAttribute('aria-hidden', 'true'); made++; return g; };
+    const lens = runs.map(textLen);
+    // ② 긴 덩어리 안: 문장 끝(바로 아래 글자 마디 안의 것만) 가운데 길이가 고르게 나뉘는 자리
+    runs.forEach((run, ri) => {
+      const len = lens[ri]; if (len < 130) return;
+      const ends = []; let pos = 0;
+      run.forEach(node => {
+        if (node.nodeType !== 3) { if (!(node.nodeType === 1 && node.tagName === 'BR')) pos += (node.textContent || '').length; return; }
+        // 마침표·물음표·느낌표 바로 뒤가 빈칸일 때만 문장 끝으로 본다 — 따옴표로 닫힌 속말("…맞나?" 하는 물음에) 뒤는 문장이 이어지므로 끊지 않는다. '...'도 끝이 아니다
+        const t = node.nodeValue, re = /([가-힣\)\]])([.!?])(\s+)(?=\S)/g; let m;
+        while ((m = re.exec(t))) ends.push({ node, at: m.index + m[0].length, pos: pos + m.index + m[0].length });
+        pos += t.length;
+      });
+      if (!ends.length) return;
+      const k = Math.min(ends.length + 1, Math.max(2, Math.round(len / 110))), picks = [];
+      for (let j = 1; j < k; j++) {
+        const target = len * j / k;
+        const best = ends.filter(e => picks.indexOf(e) < 0 && e.pos >= 45 && len - e.pos >= 45 && picks.every(q => Math.abs(q.pos - e.pos) >= 50))
+          .sort((a, b) => Math.abs(a.pos - target) - Math.abs(b.pos - target))[0];
+        if (best) picks.push(best);
+      }
+      picks.sort((a, b) => b.pos - a.pos).forEach(e => { const rest = e.node.splitText(e.at); rest.parentNode.insertBefore(gap(), rest); });   // 뒤에서부터 끼워야 앞 자리가 안 밀린다
+    });
+    // ① 줄만 바꾼(<br> 하나) 긴 줄과 긴 줄 사이 — 짧은 제목 줄 바로 뒤는 붙여 둔다
+    runs.forEach((run, ri) => {
+      if (ri === 0 || lens[ri] < 40 || lens[ri - 1] < 60) return;
+      const br = run[0]; if (br && br.parentNode) br.parentNode.insertBefore(gap(), br.nextSibling);
+    });
+    return made;
+  }
+
   function renderOheng(p) {
     const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
     const items = [p.yStem, p.yBranch, p.mStem, p.mBranch, p.dStem, p.dBranch];
@@ -1829,7 +1913,6 @@ let currentSajuData = null;
       <div class="oheng-item">
         <div class="oheng-item-name" style="color:${e.color}">${e.label}</div>
         <div class="oheng-item-val">${counts[e.key]}자</div>
-        <div style="font-size:10px; color:var(--ink-soft);">${Math.round((counts[e.key]/total)*100)}%</div>
       </div>
     `).join('');
 
@@ -2227,7 +2310,7 @@ let currentSajuData = null;
     });
     const summaryText = `[벽사신견 사주 요약]\n` +
       `생년월일: ${y}년 ${m}월 ${d}일 (${genderVal === 'M' ? '남성' : '여성'}) · 태어난 시간: ${timeText} · 태어난 날: ${dStem.char}${dBranch.char}\n` +
-      `꿈: ${userDream || '-'} · 지금 하는 일: ${userJob || '-'}\n\n` +
+      `꿈: ${_dreamGiven ? userDream : '-'} · 지금 하는 일: ${userJob || '-'}\n\n` +
       `벽사견이 맡은 냄새, 한눈에\n${rows.join('\n')}\n\n` +
       `풀이 전체 보기: https://byeoksa.com\n` +
       `밤의 대문 앞을 지키는 벽사견 · 벽사신견`;
@@ -2858,7 +2941,7 @@ let currentSajuData = null;
         </ul>
         <dl class="rs-list">
           <dt>타고난 본성</dt><dd>${esc(txt('animalTitle'))}</dd>
-          <dt>꿈과 팔자</dt><dd>${esc(txt('fitScore'))} · ${esc(sd.userDream)}</dd>
+          ${_dreamGiven ? `<dt>꿈과 팔자</dt><dd>${esc(txt('fitScore'))} · ${esc(sd.userDream)}</dd>` : ''}
           <dt>모자란 기운</dt><dd>${EL_KO[ps.weakKey]} — 이 리포트의 맞춤 비방은 이 기운을 채우는 쪽으로 짜였소</dd>
           <dt>지금 10년 운</dt><dd>${esc(daeunLine || '10년 운 정보 없음')}</dd>
           <dt>심리 투시</dt><dd>${esc(txt('mindBadge'))} · ${esc(firstSentence(txt('mindItem2').replace(/^⚠️[^\n]*\n?/, '')))}</dd>
@@ -3010,6 +3093,7 @@ let currentSajuData = null;
   window.addEventListener('DOMContentLoaded', () => {
     applyFolds(document.getElementById('viewLanding'));   // 대문 설화 단락 '더 보기' 접기 (2026-11-01)
     syncLeapBox(document.getElementById('calendarType'));   // 뒤로 가기 등으로 '음력'이 되살아난 경우 윤달 칸도 맞춘다 (업데이트 44)
+    wireBirthAutoAdvance();   // 생년월일을 적는 대로 다음 칸으로 (업데이트 60)
     const params = new URLSearchParams(window.location.search);
     trackVisitOnce();
     trackSourceOnce();   // 어디서 왔나 (업데이트 50) — 주소 꼬리를 지우기 전에, 방문과 같은 요청에 실린다
