@@ -252,7 +252,7 @@ test('결제창: 카드·카카오페이 버튼과 구매 바 버튼의 글씨�
   for (const k of ['pay', 'kakao', 'buy', 'bundle']) { assert.ok(r[k].contrast >= 4.5, `${k} 글씨 대비 ${r[k].contrast.toFixed(2)} (${r[k].color} / ${r[k].bg})`); assert.equal(r[k].img, 'none', k + ' 광택'); }
   assert.ok(r.kakao.shown, '카카오페이 버튼이 보여야 한다(스위치 켜짐)');
   assert.equal(r.kakao.bg, 'rgb(246, 240, 230)', '카카오페이 버튼은 한지 바탕(업데이트 60: 결제창은 맑은 한지 #F6F0E6)'); assert.equal(r.kakao.color, 'rgb(134, 31, 23)'); assert.match(r.kakao.border, /^1(\.5)?px rgb\(168, 42, 32\)$/);   // 1.5px 테두리(배율 1 화면에서는 1px로 계산됨)
-  assert.match(r.kakao.text, /^카카오페이로 [\d,]+원 결제하기$/); assert.match(r.pay.text, /원 결제하고 봉인 풀기$/);
+  assert.match(r.kakao.text, /^카카오페이로 [\d,]+원 결제하기$/); assert.match(r.pay.text, /^카드 · 간편결제로 [\d,]+원 결제하기$/);   // 업데이트 62: 첫 버튼에 결제 수단을 적음(원래 '○원 결제하고 봉인 풀기')
   assert.ok(r.agree, '결제 동의 칸'); assert.equal(r.onclick, "startPayment() / startPayment('kakaopay')", '결제 버튼이 부르는 것은 그대로');
   assert.deepEqual(page._errors, []);
   await ctx.close();

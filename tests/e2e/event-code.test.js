@@ -117,7 +117,8 @@ test('코드 칸 하나로: 같은 칸에 할인 코드를 넣으면 1,000원 �
   assert.match(await tryCode(page, 'byeoksa'), /벽사신견 할인 코드 적용! 유료 풀이 1건 1,000원 할인/);
   assert.equal(await page.evaluate(() => window.__codeCalls.length), 0, '할인 코드는 무료 코드 서버에 묻지 않는다');
   assert.ok(await page.evaluate(() => !!activeCoupon()), '할인이 걸렸다');
-  assert.match(await page.textContent('#payButton'), /3,900원 결제하고 봉인 풀기/, '결제 버튼 값이 바로 바뀐다');
+  assert.match(await page.textContent('#payButton'), /^카드 · 간편결제로 3,900원 결제하기$/, '결제 버튼 값이 바로 바뀐다');
+  assert.equal(await page.textContent('#buyBarPrice'), '3,900원', '창 뒤의 구매 바 값도 바로 바뀐다(업데이트 62 — 전에는 화면을 다시 그릴 때까지 4,900원이었다)');
   const active = await page.evaluate(() => { const el = document.querySelector('#paymentModal .product-info [data-coupon-line]'); return { hidden: el.hidden, text: el.textContent }; });
   assert.equal(active.hidden, false); assert.match(active.text, /할인 적용 중/, '값 옆에 할인 적용 표시');
   assert.equal(await page.evaluate(() => document.querySelector('#paymentModal [data-coupon-when="invite"]').hidden), true, '할인이 걸리면 공유 권유 줄은 숨는다');

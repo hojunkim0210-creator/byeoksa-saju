@@ -75,7 +75,9 @@ const {
   function renderPaymentMode() {
     const live = PAYMENT.mode === 'portone';
     const btn = document.getElementById('payButton');
-    if (btn) { btn.textContent = live ? `💳 ${won(priceFor('report').final)}원 결제하고 봉인 풀기` : '테스트로 봉인 해제해보기'; tidyTitles(btn.parentElement); }
+    // 업데이트 62 (개선안 4-2): 첫 버튼에 결제 수단을 적어 아래 카카오페이 버튼과 가름 — 글만 바꿈(누르면 같은 startPayment → KCP 결제창, 그 안에 카드와 간편결제가 같이 있다 — 2026-12-01 대표님 확인).
+    //   원래: `💳 ○원 결제하고 봉인 풀기`
+    if (btn) { btn.textContent = live ? `카드 · 간편결제로 ${won(priceFor('report').final)}원 결제하기` : '테스트로 봉인 해제해보기'; tidyTitles(btn.parentElement); }
     const kb = document.getElementById('payKakaoButton');   // 스위치가 꺼져 있으면 숨긴 채로 둔다 (index.html의 style="display:none")
     if (kb) { kb.style.display = kakaoPayOn() ? '' : 'none'; kb.textContent = `카카오페이로 ${won(priceFor('report').final)}원 결제하기`; }
     const note = document.getElementById('paymentTestNote');
@@ -1408,7 +1410,7 @@ let currentSajuData = null;
 
     document.getElementById('mindItem1').innerHTML = 
       `<div style="display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:space-between; align-items:center; margin-bottom:8px;">` +   // 업데이트 52: 좁은 폰에서 제목이 세 줄로 눌리던 것 — 꼬리표가 제목 아래로 내려가게
-      `  <strong class="impact-red" style="font-size:15.5px; font-weight:800;">👀 속마음 투시 (골수까지 도려내는 소름 돋는 팩폭)</strong>` +
+      `  <strong class="impact-red" style="font-size:15.5px; font-weight:800;">👀 속마음 투시 (골수까지 도려내는 소름 돋는 직언)</strong>` +   // 업데이트 62 (개선안 3-4): 인터넷 준말 '팩폭'만 '직언'으로 — 원래 '(골수까지 도려내는 소름 돋는 팩폭)'
       `  <span style="font-size:12px; font-family:var(--font-display); color:var(--cinnabar-deep); border:1px solid rgba(168,42,32,0.5); padding:2px 8px; border-radius:2px; white-space:nowrap;">${data.iljuName}(태어난 날) 맞춤</span>` +
       `</div>` +
       `<p style="margin:8px 0; font-size:15.5px; line-height:2.0;">` +
@@ -2537,6 +2539,7 @@ let currentSajuData = null;
     });
     if (window.BYEOKSA_SHOP) window.BYEOKSA_SHOP.renderShopShelf();
     renderPlanBox();
+    updateBuyBar();   // 업데이트 62: 할인이 걸리거나 쓰이면 구매 바의 값도 바로 — 전에는 결제창에서 할인 코드를 넣어도 화면을 다시 그릴 때까지 4,900원 그대로였다(결제창·결제 금액은 맞았다)
   }
   document.addEventListener('DOMContentLoaded', renderCouponLines);
 

@@ -96,7 +96,7 @@
       <p class="payment-tip">인스타그램·카카오톡 등 앱 안에서 연 화면은 나중에 다시 열리지 않을 수 있습니다. 결제 후 PDF로 저장해 두시길 권합니다.</p>
       <div class="pay-actions">
       <label class="pay-agree"><input type="checkbox" class="pay-agree-box" id="productPayAgree"> <span>위 상품 내용·가격·환불 규정을 확인했으며, 결제에 동의합니다. <strong>(필수)</strong></span></label>
-      <button class="btn-submit" id="productPayBtn">${live ? `💳 ${won(pr.final)}원 결제하기` : '테스트로 봉인 해제해보기'}</button>
+      <button class="btn-submit" id="productPayBtn">${live ? `카드 · 간편결제로 ${won(pr.final)}원 결제하기` : '테스트로 봉인 해제해보기'}</button>
       ${live && typeof kakaoPayOn === 'function' && kakaoPayOn() ? `<button class="btn-submit btn-kakao" id="productKakaoBtn">카카오페이로 ${won(pr.final)}원 결제하기</button>` : ''}
       </div>
       <button class="btn-close" onclick="closePaymentModal()">닫기</button>`;
