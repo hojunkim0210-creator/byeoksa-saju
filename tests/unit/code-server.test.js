@@ -76,7 +76,7 @@ test('이벤트를 켠 동안 약관·개인정보에 무료 코드 안내가 �
   assert.ok(/코드 하나에 한 번/.test(visible) && /만 19세 이상만 참여할 수 있으며/.test(visible) && /환불 대상이 아닙니다/.test(visible));
   assert.ok(/무료 코드 사용 기록/.test(visible), '개인정보 표의 사용 기록 줄');
   assert.ok(/무료 코드로 연 횟수/.test(visible), '이용 횟수 줄');
-  assert.equal((visible.match(/시행일: 2026년 12월 1일/g) || []).length, 2, '약관·개인정보처리방침 시행일');
+  assert.equal((visible.match(/시행일: 2026년 12월 1일 /g) || []).length, 1, '약관 시행일'); assert.equal((visible.match(/시행일: 2026년 12월 15일 /g) || []).length, 1, '개인정보처리방침 시행일(업데이트 63: 이용 횟수 설명 문구)');
   assert.ok(/카카오페이 등 간편결제 포함/.test(visible), '결제 설명의 간편결제 한 줄');
   assert.ok(!/부적/.test(visible.replace(/개운부/g, '')), "약관에 '부적'을 쓰지 않는다");
 });

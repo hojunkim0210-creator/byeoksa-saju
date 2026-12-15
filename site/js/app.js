@@ -980,14 +980,14 @@ let currentSajuData = null;
     const veil = document.getElementById('openingVeil');
     if (!veil) return false;
     if (!replay) {
-      if (QUIET()) return false;
+      if (QUIET()) { resetGate(); return false; }   // 업데이트 63: 안내창은 처음부터 숨겨 두므로 자동 테스트에서는 여기서 편다
       if (OPENING.firstVisit !== 'show' || seenOpening()) { hideGate(); return false; }   // 'skip'이면 처음 와도 바로 대문
       try { localStorage.setItem(SEEN_KEY, todayStr()); } catch (e) { /* 무시 */ }
     }
     const onHome = document.getElementById('viewLanding').style.display !== 'none';
     const withGate = !replay || onHome;   // 문 여는 장면 → 접견실까지: 첫 방문, 또는 대문에서 다시 볼 때 (다른 화면에서 다시 보면 序만 걷힌다)
     const gate = document.getElementById('introGateModal');
-    if (gate && withGate) { if (replay) resetGate(); gate.classList.add('is-merged'); }
+    if (gate && withGate) { resetGate(); gate.classList.add('is-merged'); }
     const lines = [...veil.querySelectorAll('.opening-lines p')];
     const hint = document.getElementById('openingHint');
     const skipBtn = document.getElementById('openingSkip');
@@ -3198,6 +3198,8 @@ let currentSajuData = null;
     wireBirthAutoAdvance();   // 생년월일을 적는 대로 다음 칸으로 (업데이트 60)
     wireSegments();           // 성별·양력/음력 두 칸 단추 (업데이트 61)
     const params = new URLSearchParams(window.location.search);
+    const start = document.documentElement.getAttribute('data-start');   // 첫 화면 (업데이트 63): index.html 머리에서 그리기 전에 정해 둔 값
+    document.documentElement.removeAttribute('data-start');              // 이제부터는 showView가 화면을 고른다(같은 순간이라 비치지 않는다)
     trackVisitOnce();
     trackSourceOnce();   // 어디서 왔나 (업데이트 50) — 주소 꼬리를 지우기 전에, 방문과 같은 요청에 실린다
     if (params.has('s') || [...params.keys()].some(k => k.startsWith('utm_'))) {   // 표시는 셌으니 주소에서 지운다 — 손님이 주소를 복사해 남에게 보내도 그쪽이 '인스타'로 세지지 않게
@@ -3210,8 +3212,10 @@ let currentSajuData = null;
     const toHelp = window.location.hash === '#help';   // 약관 페이지 등에서 고객센터로 바로 들어옴
     const compatInvite = params.get('compat') === '1' && !params.get('y');   // 친구가 보낸 궁합 링크 (업데이트 38)
     // '바로 입력' 주소 byeoksa.com/?go=input (업데이트 48 — 인스타 프로필 링크용): 대문을 건너뛰고 입력 화면부터. go 값은 'input'만 받는다.
-    //   숫자: visit·direct·input 을 세고 home 은 세지 않는다(대문을 안 봤으므로). 숫자 페이지는 입력 비율을 '대문 + 바로 입력' 대비로 본다.
-    const goInput = params.get('go') === 'input' && !params.get('y') && !toHelp && !compatInvite;
+    //   업데이트 63: 그냥 byeoksa.com 으로 와도 입력 화면부터(index.html 머리의 FIRST). 대문은 하단 메뉴 '대문'과 ?go=home.
+    //   숫자: visit·direct·input 을 세고 home 은 세지 않는다(대문을 안 봤으므로).
+    const goInput = start === 'input';
+    if (params.get('go') === 'home') { try { history.replaceState(null, '', window.location.pathname); } catch (e) { /* 무시 */ } }
     if (goInput) {
       try { history.replaceState(null, '', window.location.pathname); } catch (e) { /* 무시 */ }
       hideGate();

@@ -15,7 +15,7 @@ export const LABELS = {
   visit: '첫 화면 방문', home: '대문 도착', input: '입력 화면 도착', free: '무료 풀이 봄', payopen: '결제창 연 횟수', paid: '결제 완료',
   compat: '궁합 결과 봄', compatsend: '궁합 "상대에게 보내기"', invited: '보낸 궁합 링크로 들어옴',
   codeopen: '무료 코드로 엶',   // 업데이트 45 — 무료 코드 이벤트를 켠 뒤부터 쌓인다
-  direct: "'바로 입력' 주소로 옴",   // 업데이트 48 — byeoksa.com/?go=input (대문을 건너뜀)
+  direct: '바로 입력 화면으로 옴',   // 업데이트 48 ?go=input → 63부터 그냥 byeoksa.com 도 (대문을 건너뜀)
   // 업데이트 50 — 첫 방문이 어디서 왔나
   src_ig: '인스타그램', src_tt: '틱톡', src_yt: '유튜브', src_th: '스레드', src_blog: '네이버 블로그', src_search: '검색(구글·네이버 등)',
   src_z2027: "'2027 띠별 운세' 페이지", src_kakao: '카카오톡', src_share: '친구 공유·궁합 링크', src_etc: '그 밖의 사이트', src_none: '알 수 없음(주소 직접·북마크 등)'
@@ -80,14 +80,14 @@ ${Number.isInteger(writesToday) ? `<p>오늘 숫자 장부에 쓴 횟수: <stron
 <table class="big"><tbody>
 <tr><td>첫 화면 방문</td><td>${cell(f.visit)}</td><td></td></tr>
 ${stepped ? `<tr><td>→ 대문 도착</td><td>${cell(f.home)}</td><td>${pct(f.home, f.visit)}</td></tr>
-${f.direct > 0 ? `<tr><td>→ '바로 입력' 주소로 옴</td><td>${cell(f.direct)}</td><td>${pct(f.direct, f.visit)}</td></tr>
-` : ''}<tr><td>→ 입력 화면 도착</td><td>${cell(f.input)}</td><td>${pct(f.input, f.home + f.direct)}</td></tr>
+${f.direct > 0 ? `<tr><td>→ 바로 입력 화면으로 옴</td><td>${cell(f.direct)}</td><td>${pct(f.direct, f.visit)}</td></tr>
+` : ''}<tr><td>→ 입력 화면 도착</td><td>${cell(f.input)}</td><td>${pct(f.input, f.visit)}</td></tr>
 <tr><td>→ 무료 풀이 봄</td><td>${cell(f.free)}</td><td>${pct(f.free, f.input)}</td></tr>` : `<tr><td>→ 무료 풀이 봄</td><td>${cell(f.free)}</td><td>${pct(f.free, f.visit)}</td></tr>`}
 <tr><td>→ 결제창 연 횟수</td><td>${cell(f.payopen)}</td><td>${pct(f.payopen, f.free)}</td></tr>
 <tr><td>→ 결제 완료</td><td>${cell(f.paid)}</td><td>${pct(f.paid, f.payopen)}</td></tr>
 </tbody></table>
 <p>오른쪽 %는 바로 윗줄 대비입니다. 결제창은 한 사람이 여러 번 열 수 있어 100%를 넘을 수도 있습니다.</p>
-<p>'바로 입력' 주소(byeoksa.com/?go=input)로 온 손님은 대문을 건너뛰어 '대문 도착'에 들지 않습니다. 이 줄과 '대문 도착'의 %는 첫 화면 방문 대비이고, '입력 화면 도착'의 %는 둘을 합친 수 대비입니다.</p>
+<p>업데이트 63(2026-12-15)부터 손님은 대문을 거치지 않고 바로 생년월일 칸으로 들어옵니다. 그래서 '대문 도착'은 하단 메뉴로 대문을 찾아간 손님이 대부분입니다. '대문 도착'·'바로 입력 화면으로 옴'·'입력 화면 도착'의 %는 모두 첫 화면 방문 대비입니다.</p>
 <p>'대문 도착'·'입력 화면 도착'은 업데이트 45를 올린 날부터 셉니다(탭 하나에 한 번). 위 표는 그 숫자가 있는 날부터만 더합니다. 결과 링크·궁합 링크로 바로 들어온 손님은 대문·입력을 거치지 않아, 무료 풀이가 입력보다 많을 수도 있습니다.</p>
 ${renderSources(rows)}
 <h2>궁합 공유</h2>

@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = 62;
+const VERSION = 63;
 const ORIGIN = 'https://byeoksa.com';
 const OUT = path.resolve(__dirname, '../../site/2027');
 
@@ -115,7 +115,7 @@ function ttiPage(z) {
   const desc = `2027년 정미년(붉은 양의 해) ${ttiFull(z)} 운세(${z.years}년생 등). ${z.line} 좋은 달 ${z.good}, 조심할 달 ${z.care}.`;
   const care = z.careNote ? `${z.care} <span class="zodiac-month-note">— ${z.careNote}</span>` : z.care;
   return head({ title, desc, url: `${ORIGIN}/2027/${z.slug}` }) + `
-  <nav class="feature-nav zodiac-nav"><a class="btn-nav-back" href="index.html">← 2027 띠별 운세</a><a class="zodiac-home" href="../index.html">벽사신견 대문</a></nav>
+  <nav class="feature-nav zodiac-nav"><a class="btn-nav-back" href="index.html">← 2027 띠별 운세</a><a class="zodiac-home" href="../index.html?go=home">벽사신견 대문</a></nav>
 
   <header class="zodiac-head">
     <span class="zodiac-seal" aria-hidden="true">${z.zhi}</span>
@@ -143,7 +143,7 @@ function indexPage() {
   const title = '2027년 띠별 운세 — 정미년 붉은 양의 해 | 벽사신견';
   const desc = '2027년 정미년(붉은 양의 해) 띠별 운세. 쥐띠부터 돼지띠까지 열두 띠의 한 줄과 좋은 달·조심할 달을 벽사견이 짚어 드리오.';
   return head({ title, desc, url: `${ORIGIN}/2027/` }) + `
-  <nav class="feature-nav zodiac-nav"><a class="btn-nav-back" href="../index.html">← 벽사신견 대문</a></nav>
+  <nav class="feature-nav zodiac-nav"><a class="btn-nav-back" href="../index.html?go=home">← 벽사신견 대문</a></nav>
 
   <header class="zodiac-head">
     <span class="zodiac-seal" aria-hidden="true">未</span>

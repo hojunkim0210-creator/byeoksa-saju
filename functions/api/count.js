@@ -14,7 +14,7 @@
 // 한계: KV는 "읽고 더해 쓰기"라 같은 순간에 겹치면 한두 건 빠질 수 있다. 방향을 보는 용도라 그대로 둔다.
 
 // home = 대문 도착, input = 입력 화면 도착 (업데이트 45 — 방문과 무료 풀이 사이 어디서 빠지는지), codeopen = 무료 코드로 리포트를 엶
-// direct = '바로 입력' 주소(?go=input)로 들어옴 (업데이트 48 — 대문을 건너뛰므로 home 대신 이것을 센다)
+// direct = 대문 없이 입력 화면으로 들어옴 (업데이트 48 ?go=input, 63부터 그냥 첫 주소도 — 대문을 건너뛰므로 home 대신 이것을 센다)
 // src_* = 첫 방문이 어디서 왔나 (업데이트 50 — 탭 하나에 한 번, 방문과 같은 요청에 실려 장부 쓰기 횟수는 늘지 않는다)
 //   ig 인스타 · tt 틱톡 · yt 유튜브 · th 스레드 · blog 네이버 블로그 · search 검색 · z2027 '2027 띠별 운세' 페이지 · kakao 카카오톡 · share 친구 공유·궁합 링크 · etc 그 밖의 사이트 · none 알 수 없음(주소 직접·북마크 등)
 export const SOURCES = ['src_ig', 'src_tt', 'src_yt', 'src_th', 'src_blog', 'src_search', 'src_z2027', 'src_kakao', 'src_share', 'src_etc', 'src_none'];

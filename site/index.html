@@ -20,13 +20,26 @@
   <link rel="canonical" href="https://byeoksa.com/">
   <meta name="theme-color" content="#1A1C2E">
   <!-- CSS·JS·manifest 주소의 ?v=숫자 = 업데이트 번호. 사이트를 올릴 때마다 바꾼다 (전에 왔던 손님의 브라우저가 옛 파일을 재사용하지 않게, legal.html도 같이) -->
-  <link rel="manifest" href="manifest.json?v=62">
+  <link rel="manifest" href="manifest.json?v=63">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- 업데이트 63 (2026-12-15 대표님: "바로 생년월일 적는 칸으로 가기로 했는데"): 첫 화면을 그림이 그려지기 전에 정한다.
+       전에는 아래 app.js가 다 도착한 뒤에야 화면을 골라서, 그동안 문 사진 창과 대문이 잠깐 비쳤다(벽사견 사진이 네모로 보이던 것).
+       그냥 byeoksa.com 으로 와도 생년월일 칸부터. 되돌리려면 FIRST만 'landing'으로 바꾼다.
+       data-start: input = 생년월일 칸, landing = 대문(?go=home — 약관·띠별 페이지의 '대문' 링크), other = 결과·궁합 링크, 고객센터, 결제 복귀(app.js가 그 화면을 연다) -->
+  <script>
+    (function () {
+      var FIRST = 'input', q = new URLSearchParams(location.search), go = q.get('go'), start = FIRST;
+      if (window.__BYEOKSA_TEST__ || window.__BYEOKSA_OPENING__ === 'show') start = 'landing';   // 자동 테스트와 예전 '序부터' 흐름은 대문에서 시작
+      if (go === 'input') start = 'input'; else if (go === 'home') start = 'landing';
+      if (q.get('paymentId') || q.get('y') || q.get('compat') === '1' || location.hash === '#help') start = 'other';
+      document.documentElement.setAttribute('data-start', start);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Song+Myung&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=62">
+    <link rel="stylesheet" href="css/style.css?v=63">
 </head>
 <body>
 
@@ -139,11 +152,12 @@
 </div>
 
 <!-- 🚪 최초 진입: 밤의 대문 앞 (사진 2장: 닫힌 문 → 열린 문과 벽사견) — 현판 버튼을 누르면 눈 깜빡이듯 어두워졌다가 열린 문이 보이고 접견실(입력창)로 -->
-<div class="intro-modal-overlay" id="introGateModal">
+<!-- 업데이트 63: 처음부터 숨겨 둔다(display:none) — 쓸 때만 app.js resetGate가 편다. 전에는 펼친 채로 있다가 app.js가 숨겨서 사진이 잠깐 비쳤고, 안 보는 손님도 사진 579KB를 받았다(loading="lazy") -->
+<div class="intro-modal-overlay" id="introGateModal" style="display:none">
   <div class="gate-scene" id="gateScene">
     <div class="gate-photo" aria-hidden="true">
-      <img src="img/gate-open.jpg" alt="" class="gate-img gate-img-open" decoding="async">
-      <img src="img/gate-closed.jpg" alt="" class="gate-img gate-img-closed" decoding="async">
+      <img src="img/gate-open.jpg" alt="" class="gate-img gate-img-open" loading="lazy" decoding="async">
+      <img src="img/gate-closed.jpg" alt="" class="gate-img gate-img-closed" loading="lazy" decoding="async">
       <span class="gate-photo-fade"></span>
       <span class="gate-blink"></span>
     </div>
@@ -928,10 +942,10 @@
 <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
 
-  <script src="js/saju-core.js?v=62"></script>
-  <script src="js/phrases.js?v=62"></script>
-  <script src="js/app.js?v=62"></script>
-  <script src="js/extras.js?v=62"></script>
-  <script src="js/shop.js?v=62"></script>
+  <script src="js/saju-core.js?v=63"></script>
+  <script src="js/phrases.js?v=63"></script>
+  <script src="js/app.js?v=63"></script>
+  <script src="js/extras.js?v=63"></script>
+  <script src="js/shop.js?v=63"></script>
 </body>
 </html>

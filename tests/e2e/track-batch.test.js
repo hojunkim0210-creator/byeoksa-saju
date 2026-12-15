@@ -36,8 +36,8 @@ async function sitePage(url = 'https://byeoksa.test/') {
 }
 const beacons = page => page.evaluate(() => window.__beacons.map(([u, b]) => [u, JSON.parse(b).e]));
 
-test('첫 화면: 방문과 대문 도착을 한 요청으로 보내고, 그 뒤 단계는 하나씩 — 탭 하나에 한 번', async () => {
-  const { ctx, page } = await sitePage();
+test('대문(?go=home): 방문과 대문 도착을 한 요청으로 보내고, 그 뒤 단계는 하나씩 — 탭 하나에 한 번', async () => {
+  const { ctx, page } = await sitePage('https://byeoksa.test/?go=home');
   assert.deepEqual(await beacons(page), [['/api/count', ['visit', 'src_none', 'home']]]);   // src_none = 어디서 왔는지 모름 (업데이트 50)
   await page.click('#viewLanding .btn-main'); await page.waitForTimeout(300);
   assert.deepEqual((await beacons(page)).slice(1), [['/api/count', 'input']]);
@@ -73,8 +73,8 @@ test("프로필 링크 표시(?go=input&s=tt): 방문·틱톡·바로 입력·�
 });
 
 test('표시가 없는 첫 화면은 알 수 없음, 다른 표시(utm)는 지우고 결과 링크 값은 남긴다', async () => {
-  const a = await sitePage();
-  assert.deepEqual(await beacons(a.page), [['/api/count', ['visit', 'src_none', 'home']]]);
+  const a = await sitePage();   // 그냥 첫 주소 = 바로 입력 화면 (업데이트 63)
+  assert.deepEqual(await beacons(a.page), [['/api/count', ['visit', 'src_none', 'direct', 'input']]]);
   await a.ctx.close();
   const b = await sitePage('https://byeoksa.test/?utm_source=instagram&utm_medium=bio&y=1990&m=3&d=10&g=M');
   const sent = (await beacons(b.page)).flatMap(([, e]) => e);

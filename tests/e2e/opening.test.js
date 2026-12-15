@@ -27,9 +27,9 @@ const shown = (page, id) => page.evaluate(i => { const e = document.getElementBy
 const gateDisplay = page => page.evaluate(() => getComputedStyle(document.getElementById('introGateModal')).display);
 const viewOf = page => page.evaluate(() => [...document.querySelectorAll('.app-container > .view-step')].find(v => v.style.display !== 'none').id);
 
-test("처음 온 손님(기본 'skip'): 序·관문 없이 바로 대문이 보이고 시작 버튼이 첫 화면 안에 있다 — 어제 봤어도 마찬가지", async () => {
+test("대문으로 온 손님(?go=home, 기본 'skip'): 序·관문 없이 바로 대문이 보이고 시작 버튼이 첫 화면 안에 있다 — 어제 봤어도 마찬가지", async () => {
   for (const seen of [false, 'yesterday']) {
-    const { ctx, page } = await realPage({ seen });
+    const { ctx, page } = await realPage({ seen, url: 'file://' + SITE + '?go=home' });
     assert.equal(await page.evaluate(() => OPENING.firstVisit), 'skip');
     assert.ok(!(await shown(page, 'openingVeil')), '序는 저절로 나오지 않는다');
     assert.equal(await gateDisplay(page), 'none', '대문 안내창도 없다');
@@ -48,7 +48,7 @@ test("처음 온 손님(기본 'skip'): 序·관문 없이 바로 대문이 보�
 });
 
 test("설화록 두루마리의 '설화록 序 다시 보기': 序 글 여섯 줄이 그대로 나오고, 현판 버튼을 누르면 문이 열려 접견실로 — 두 번 봐도 처음부터", async () => {
-  const { ctx, page } = await realPage();
+  const { ctx, page } = await realPage({ url: 'file://' + SITE + '?go=home' });
   const lines = await page.$$eval('#openingLines p', ps => ps.map(p => p.textContent.trim()));
   assert.equal(lines.length, 6);
   assert.equal(lines[0], '옛글에 이르기를, 개는 사람의 눈이 닿지 않는 것을 본다 하였다.');
